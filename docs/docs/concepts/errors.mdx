@@ -1,0 +1,118 @@
+---
+title: Errors
+description: Exceptions, error values and Result, compared through one program.
+---
+
+An expected failure, such as a missing user or a lost connection, is part of what a function can do. The three languages disagree about who should notice it: Python lets it travel until someone catches it, Go hands it to the caller as a value, and Rust puts it in the return type.
+
+The examples look up a user in a store that sometimes fails.
+
+## Say what can go wrong
+
+Give a failure its own type only if a caller would act on it. Here, callers care about two: the user doesn't exist, or the store is down and may recover.
+
+<Compare>
+
+```python file=python/errors/users.py region=define
+```
+
+```go file=go/errors/users/users.go region=define
+```
+
+```rust file=rust/src/errors.rs region=define
+```
+
+</Compare>
+
+Python uses classes, so `except UserError` catches both. Go uses plain values to compare against. Rust lists every case in one enum, and each case carries its own data.
+
+## Translate it and keep the cause
+
+Callers shouldn't need to know which database you use. Turn the store's error into one of yours, add what you were doing, and keep the original for debugging.
+
+<Compare>
+
+```python file=python/errors/users.py region=translate
+```
+
+```go file=go/errors/users/users.go region=translate
+```
+
+```rust file=rust/src/errors.rs region=translate
+```
+
+</Compare>
+
+- **Python:** `from exc` links the cause, and the traceback shows both.
+- **Go:** `%w` lets callers match the error with `errors.Is`. `%v` only adds its text.
+- **Rust:** `map_err` converts the error, and `?` returns early if there was one.
+
+## The whole program
+
+This adds retries under a single deadline, and one place that turns errors into responses. A lookup only reads, so repeating it is safe.
+
+<Languages>
+
+```python file=python/errors/users.py
+```
+
+```go file=go/errors/users/users.go
+```
+
+```rust file=rust/src/errors.rs
+```
+
+</Languages>
+
+The shape is the same in all three:
+
+1. `find_user` translates the store's errors.
+2. The retry function repeats only temporary failures, at most three times, within two seconds.
+3. `handle` logs once and returns a message that's safe to show a user.
+
+:::note
+To stay short, the Rust version treats every I/O error as temporary. Real code should check `source.kind()` first.
+:::
+
+## Key differences
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| You see a failure in | the documentation | the signature: `error` | the signature: `Result<T, E>` |
+| Passing it on | automatic | `if err != nil { return … }` | `?` |
+| If you forget it | it travels up to a boundary | it's silently ignored | the compiler warns, and you can't use the value |
+| Keeping the cause | `raise … from exc` | `%w` | `source()` |
+| Matching | `except Type` | `errors.Is`, `errors.AsType` | `match` |
+| Cancellation | `CancelledError` is raised | you check `ctx` | the future is dropped |
+
+**Python** assumes most code can't do anything about a failure, so errors move by themselves. That keeps code short, but nothing in a signature tells you what might be raised.
+
+**Go** wants each failure visible where it happens. You can read the failure path line by line, and you pay for it in repetition.
+
+**Rust** makes the compiler check that you dealt with it. You pay up front, by designing the error types.
+
+## Pitfalls
+
+**In Go**
+
+- **Ignoring the error.** Nothing is raised, so `user, _ := find(id)` carries on with an empty value.
+- **Comparing with `==`.** It fails once the error is wrapped. Use `errors.Is`.
+- **Using `panic` like `raise`.** Keep it for bugs. An unrecovered panic in any goroutine ends the program.
+
+**In Rust**
+
+- **Calling `unwrap()` to get at the value.** It panics on failure. Use `?`, or `expect("why this can't fail")` when you can prove it.
+- **Using `anyhow` in a library's public API.** Callers can't easily match on it. Use your own error type there, and `anyhow` in applications.
+
+**In all three**
+
+- **Logging and re-raising at every layer.** One failure then looks like several. Log once, at the boundary.
+- **Retrying every error.** Repeat only temporary failures of operations that are safe to run twice.
+
+## When it matters
+
+- **HTTP handlers and workers:** one place maps errors to a status, an exit code or a requeue.
+- **Calls to other services:** each needs a deadline and a decision about retrying.
+- **Libraries:** your error types are part of your API, and adding one is easier than removing it.
+
+For cleanup, concurrent work, opaque error types and a review checklist, read the [full error-handling reference](https://github.com/hlop3z/triad/blob/main/ERROR-HANDLING.md).

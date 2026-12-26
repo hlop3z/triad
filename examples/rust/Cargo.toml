@@ -1,0 +1,14 @@
+[package]
+name = "triad-examples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+fastrand = "2.5.0"
+thiserror = "2.0.24"
+tokio = { version = "1.55.0", features = ["time"] }
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["macros", "rt", "test-util"] }

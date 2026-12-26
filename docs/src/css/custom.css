@@ -1,0 +1,135 @@
+/* Recursive has a sans and a mono in one family, so prose and code match. */
+@import "@fontsource-variable/recursive/full.css";
+
+:root {
+  --python: #e0a100;
+  --go: #00a3c4;
+  --rust: #c8451b;
+
+  --ifm-font-family-base: "Recursive Variable", system-ui, sans-serif;
+  --ifm-font-family-monospace: "Recursive Variable", ui-monospace, monospace;
+  --ifm-code-font-size: 88%;
+  --ifm-heading-font-weight: 750;
+  --ifm-h1-font-size: 2.6rem;
+
+  /* Plum: clear of all three language colors. */
+  --ifm-color-primary: #9c2463;
+  --ifm-color-primary-dark: #8c2059;
+  --ifm-color-primary-darker: #851f54;
+  --ifm-color-primary-darkest: #6d1945;
+  --ifm-color-primary-light: #ac286d;
+  --ifm-color-primary-lighter: #b32972;
+  --ifm-color-primary-lightest: #ca2f80;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #f08fc0;
+  --ifm-color-primary-dark: #ec70ae;
+  --ifm-color-primary-darker: #ea61a5;
+  --ifm-color-primary-darkest: #e3338b;
+  --ifm-color-primary-light: #f4aed2;
+  --ifm-color-primary-lighter: #f6bddb;
+  --ifm-color-primary-lightest: #fbe0ee;
+}
+
+code,
+pre {
+  font-variation-settings: "MONO" 1;
+  tab-size: 4;
+}
+
+.markdown {
+  --ifm-h1-vertical-rhythm-bottom: 1;
+}
+
+.markdown > p,
+.markdown > ul,
+.markdown > ol {
+  max-width: 72ch;
+}
+
+/* The color on a snippet's edge says which language it is, on every page. */
+.language-python.theme-code-block {
+  --lang: var(--python);
+}
+.language-go.theme-code-block {
+  --lang: var(--go);
+}
+.language-rust.theme-code-block {
+  --lang: var(--rust);
+}
+.theme-code-block:is(.language-python, .language-go, .language-rust) {
+  border-left: 5px solid var(--lang);
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.compare {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: var(--ifm-leading);
+}
+.compare > * {
+  margin: 0;
+  min-width: 0;
+}
+
+/* In tabs, the tab already names the language. */
+.languages .tab-python {
+  --lang: var(--python);
+}
+.languages .tab-go {
+  --lang: var(--go);
+}
+.languages .tab-rust {
+  --lang: var(--rust);
+}
+.languages .tabs__item--active {
+  border-bottom-color: var(--lang);
+  color: var(--ifm-font-color-base);
+}
+[role="tabpanel"] .theme-code-block > div:first-child:not(:last-child) {
+  display: none;
+}
+
+/* Home */
+.home {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) var(--ifm-spacing-horizontal) 4rem;
+}
+.home h1 {
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  max-width: 17ch;
+  margin-bottom: 1.25rem;
+}
+.home p,
+.home li {
+  max-width: 68ch;
+}
+.home > p:first-of-type {
+  font-size: 1.2rem;
+}
+.home h2 {
+  margin-top: 3rem;
+}
+@media (min-width: 997px) {
+  .home .compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.home .answers {
+  display: grid;
+  gap: 0.5rem;
+}
+.home .answers > p {
+  padding-right: 1rem;
+}
+@media (min-width: 997px) {
+  .home .answers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

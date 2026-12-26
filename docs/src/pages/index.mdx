@@ -1,0 +1,45 @@
+---
+title: Python, Go and Rust compared
+description: A field guide to Go and Rust for people who already think in Python.
+hide_table_of_contents: true
+wrapperClassName: home-page
+---
+
+<div className="home">
+
+# One problem, three ways of thinking
+
+A field guide to Go and Rust for people who already think in Python. Each page takes one idea, shows it in all three languages, and explains why they differ.
+
+## The user might not exist. Then what?
+
+<Compare>
+
+```python file=python/missing/users.py region=use
+```
+
+```go file=go/missing/users/users.go region=use
+```
+
+```rust file=rust/src/missing.rs region=use
+```
+
+</Compare>
+
+<div className="answers">
+
+Python relies on you to remember the check. Forget it, and you find out when the program runs.
+
+Go returns a second value that says whether the user was found. The compiler lets you ignore it.
+
+Rust makes absence part of the type. You can't reach the user until you've handled the missing case.
+
+</div>
+
+## Start with errors
+
+How a language handles failure shapes most of the code you write in it. [Read the errors page](/concepts/errors).
+
+Every snippet comes from a file that is compiled and tested with Python 3.14, Go 1.26 and Rust 1.97.
+
+</div>
