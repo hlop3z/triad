@@ -1,0 +1,47 @@
+---
+title: Decorators
+description: Wrapping a function to add behavior around it.
+---
+
+Adding something before and after a function, such as timing, logging or a permission check. Python has syntax for it. Go and Rust pass the function in.
+
+## Time a piece of work
+
+<Compare>
+
+```python file=python/snippets/decorators.py region=wrap
+```
+
+```go file=go/snippets/decorators/decorators_test.go region=wrap
+```
+
+```rust file=rust/tests/snippets/decorators.rs region=wrap
+```
+
+</Compare>
+
+Python replaces the function, so every caller gets the timing. In Go and Rust, the wrapping stays visible in the body of `loadReport`.
+
+A Rust closure can take any inputs by capturing them, so you don't need `*args` and `**kwargs`.
+
+## Middleware
+
+This is where Go uses the pattern most. A middleware takes a handler and returns one:
+
+```go file=go/snippets/decorators/decorators_test.go region=middleware
+```
+
+In Rust web code, the `tower` library plays the same role.
+
+## Decorators that generate code
+
+`@dataclass` doesn't wrap anything. It writes methods for you. The equivalents are:
+
+- **Go:** `go generate`, which runs a tool that writes a `.go` file you commit.
+- **Rust:** macros. `#[derive(Debug, Clone)]` is the one you'll use daily, and `#[tokio::main]` looks just like a decorator.
+
+## Pitfalls
+
+- **In Python, forgetting `functools.wraps`.** The function loses its name and docstring.
+- **In Go, building a chain of generic wrappers** to imitate decorators. If only one place needs it, write the two lines there.
+- **In Rust, writing a macro too soon.** Try a function that takes a closure first. It's easier to read, and the errors make sense.

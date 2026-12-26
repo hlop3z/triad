@@ -2,3 +2,4 @@
 
 pub mod errors;
 pub mod missing;
+pub mod shipping;

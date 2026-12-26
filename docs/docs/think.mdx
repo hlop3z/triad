@@ -1,0 +1,158 @@
+---
+title: Think in Python / Go / Rust
+description: How each language wants you to approach the same six problems, and why.
+---
+
+The syntax is the easy part. What slows you down is writing Python in Go or Rust: the code runs, but it fights the language. This page shows how each one wants you to approach six everyday problems.
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| It trusts | you | plain, visible code | the compiler |
+| You find mistakes | when the code runs | mostly in review and tests | mostly when it compiles |
+| You pay in | tests and surprises | repetition | design work up front |
+| Ask yourself | "What's the simplest way to say this?" | "Can a reader follow this line by line?" | "Who owns this, and what can it be?" |
+
+## A value that may be missing
+
+<Compare>
+
+```python file=python/missing/users.py region=use
+```
+
+```go file=go/missing/users/users.go region=use
+```
+
+```rust file=rust/src/missing.rs region=use
+```
+
+</Compare>
+
+- **Python:** anything can be `None`, so you check when you remember to.
+- **Go:** return a second value that says whether it was found. Don't return a special value such as `-1`.
+- **Rust:** put absence in the type. The compiler won't let you use the value until you've dealt with `None`.
+
+More in [Missing values](/concepts/missing-values).
+
+## An operation that may fail
+
+<Compare>
+
+```python file=python/snippets/think.py region=fail
+```
+
+```go file=go/snippets/think/think_test.go region=fail
+```
+
+```rust file=rust/tests/snippets/think.rs region=fail
+```
+
+</Compare>
+
+- **Python:** write the normal path and let failures travel up to someone who can handle them.
+- **Go:** a failure is an ordinary value. Handle it on the next line, or add context and return it.
+- **Rust:** choose types that rule failures out, then let `?` pass on what's left. `NonZeroU16` already means "1 to 65535", so there's no range check to write.
+
+More in [Errors](/concepts/errors).
+
+## Shared behavior across types
+
+<Compare>
+
+```python file=python/snippets/think.py region=behavior
+```
+
+```go file=go/snippets/think/think_test.go region=behavior
+```
+
+```rust file=rust/tests/snippets/think.rs region=behavior
+```
+
+</Compare>
+
+- **Python:** if it has a `send` method, it works. A `Protocol` lets a type checker confirm it.
+- **Go:** the same idea, checked by the compiler. The code that *uses* the behavior defines a small interface, and types fit it without saying so.
+- **Rust:** a type opts in with `impl Notifier for Email`. That's more to write, but nothing fits by accident.
+
+None of these needs a base class. More in [Shared behavior](/concepts/shared-behavior).
+
+## Changing shared data
+
+<Compare>
+
+```python file=python/snippets/think.py region=change
+```
+
+```go file=go/snippets/think/think_test.go region=change
+```
+
+```rust file=rust/tests/snippets/think.rs region=change
+```
+
+</Compare>
+
+- **Python:** every variable is a reference, so any function can change what you pass it.
+- **Go:** passing a struct copies it. Pass a pointer when the function should change the original.
+- **Rust:** the caller writes `&mut post`, so the change is visible at the call. While that borrow lasts, nothing else can read or change `post`.
+
+More in [Values and memory](/concepts/values-and-memory) and [Ownership](/concepts/ownership).
+
+## Several things at once
+
+<Compare>
+
+```python file=python/snippets/think.py region=together
+```
+
+```go file=go/snippets/think/think_test.go region=together
+```
+
+```rust file=rust/tests/snippets/think.rs region=together
+```
+
+</Compare>
+
+- **Python:** `async` functions take turns on one thread. Good for waiting on the network, not for heavy computation.
+- **Go:** put `go` in front of any call. There's no `async` keyword, and blocking code is fine. You decide who waits for it and what stops it. `errgroup` does both.
+- **Rust:** a future does nothing until it's awaited. `try_join!` runs them together and stops at the first error.
+
+More in [Concurrency](/concepts/concurrency).
+
+## Cleaning up a resource
+
+<Compare>
+
+```python file=python/snippets/think.py region=cleanup
+```
+
+```go file=go/snippets/think/think_test.go region=cleanup
+```
+
+```rust file=rust/tests/snippets/think.rs region=cleanup
+```
+
+</Compare>
+
+- **Python:** `with` ties cleanup to a block.
+- **Go:** `defer` ties it to the function, so in a long loop, move the body into its own function.
+- **Rust:** cleanup belongs to the value. When its owner goes out of scope, the file closes, and there's nothing to remember.
+
+More in [Clean up resources](/recipes/cleanup).
+
+## Habits to leave behind
+
+| In Python you might | In Go | In Rust |
+| --- | --- | --- |
+| Pass a `dict` around | Define a struct | Define a struct |
+| Build a class hierarchy | Small interfaces, and structs inside structs | Enums for variants, traits for behavior |
+| Raise and catch far away | Return `error` at each step | Return `Result` and use `?` |
+| Use `None` for "nothing" | Return `value, ok` | Return `Option` |
+| Share an object and change it anywhere | Pass a pointer, and guard it if goroutines share it | Give it one owner, and lend it out |
+| Write a clever one-liner | Write the loop | Chain iterators |
+
+## Which one, when?
+
+This is a rule of thumb, not a verdict:
+
+- **Python** when changing the code quickly matters most: scripts, data work, prototypes, gluing systems together.
+- **Go** when many people maintain a network service, and you want one file to deploy and fast builds.
+- **Rust** when mistakes are expensive or resources are tight: parsers, engines, embedded code, libraries called from other languages.

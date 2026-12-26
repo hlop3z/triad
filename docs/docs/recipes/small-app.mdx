@@ -1,0 +1,59 @@
+---
+title: Lay out a small application
+description: A command-line tool, with the logic kept apart from input and output.
+---
+
+`tally` prints the most common words in a file. The logic lives in one file that knows nothing about arguments or printing, so it's easy to test and reuse.
+
+```text
+$ tally notes.txt --limit 2
+    9 the
+    4 rust
+```
+
+## The logic
+
+<Languages>
+
+```python file=python/tally/words.py
+```
+
+```go file=go/tally/internal/words/words.go
+```
+
+```rust file=rust/tally/src/lib.rs region=code
+```
+
+</Languages>
+
+## The entry point
+
+It reads arguments, calls the logic, prints, and decides the exit code. Nothing else does those things.
+
+<Languages>
+
+```python file=python/tally/__main__.py
+```
+
+```go file=go/tally/main.go
+```
+
+```rust file=rust/tally/src/main.rs
+```
+
+</Languages>
+
+**Libraries:** Python and Go parse arguments with the standard library. Rust doesn't include a parser, and `clap` is the usual one. It builds the options from your struct.
+
+For the folders around these files, see [Project layout](/concepts/project-layout).
+
+## Notes
+
+- **Python and Go read line by line or word by word.** The Rust version reads the whole file to stay short. For big files, take `impl BufRead` instead.
+- **In Go, keep `main` tiny.** It can't return an error, and `os.Exit` skips deferred calls, so put the work in `run`. A test can then call `run` with its own arguments and output.
+- **In Go, flags come before the file name:** `tally -limit 2 notes.txt`. The `flag` package stops at the first argument that isn't a flag.
+- **In Rust, `main` can return a `Result`.** An error is printed and the exit code is 1.
+
+## When it grows
+
+Split by what the code is about, such as `orders` and `billing`, not by kind, such as `models` and `helpers`. Things that change together should sit together.

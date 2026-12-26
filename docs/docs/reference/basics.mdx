@@ -1,0 +1,111 @@
+---
+title: Variables, types and control flow
+description: Everyday syntax in Python, Go and Rust, side by side.
+---
+
+Look things up here mid-task. For the reasoning behind the differences, read [Think in Python / Go / Rust](/think).
+
+## Variables and constants
+
+<Compare>
+
+```python file=python/snippets/basics.py region=variables
+```
+
+```go file=go/snippets/basics/basics_test.go region=variables
+```
+
+```rust file=rust/tests/snippets/basics.rs region=variables
+```
+
+</Compare>
+
+In Go, `:=` declares and `=` assigns. An unused variable doesn't compile in Go, and gives a warning in Rust.
+
+Rust lets you declare the same name again with `let`, even with another type. It's called shadowing, and it's normal: `let port = port.parse()?;`.
+
+## Types
+
+| Python | Go | Rust |
+| --- | --- | --- |
+| `int` (any size) | `int`, `int64`, `uint8`… | `i32`, `i64`, `u8`, `usize`… |
+| `float` | `float64` | `f64` |
+| `bool` | `bool` | `bool` |
+| `str` | `string` | `String` (owned), `&str` (borrowed) |
+| `bytes` | `[]byte` | `Vec<u8>`, `&[u8]` |
+| one character: `str` | `rune` | `char` |
+| `list[int]` | `[]int` | `Vec<i32>`, `&[i32]` |
+| `dict[str, int]` | `map[string]int` | `HashMap<String, i32>` |
+| `tuple[int, str]` | return several values, or a struct | `(i32, String)` |
+| `T \| None` | `T, bool` or `*T` | `Option<T>` |
+| `Any` | `any` | none; use an enum or generics |
+
+Go and Rust integers have a fixed size. Going past it wraps around in Go. In Rust it panics in debug builds and wraps in release builds. Use `checked_add` when it could happen.
+
+## Strings
+
+<Compare>
+
+```python file=python/snippets/basics.py region=strings
+```
+
+```go file=go/snippets/basics/basics_test.go region=strings
+```
+
+```rust file=rust/tests/snippets/basics.rs region=strings
+```
+
+</Compare>
+
+Go and Rust count bytes, and both store text as UTF-8. Go's `name[3]` gives you a byte, not a character.
+
+In Rust, take `&str` in parameters and store `String` in structs.
+
+## Converting
+
+<Compare>
+
+```python file=python/snippets/basics.py region=convert
+```
+
+```go file=go/snippets/basics/basics_test.go region=convert
+```
+
+```rust file=rust/tests/snippets/basics.rs region=convert
+```
+
+</Compare>
+
+Go and Rust never mix number types for you. Convert first, even from `int32` to `int64`.
+
+## Conditions and loops
+
+<Compare>
+
+```python file=python/snippets/basics.py region=control
+```
+
+```go file=go/snippets/basics/basics_test.go region=control
+```
+
+```rust file=rust/tests/snippets/basics.rs region=control
+```
+
+</Compare>
+
+`break` and `continue` work the same in all three. Go and Rust can also label an outer loop and break out of it.
+
+## Operators
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| And, or, not | `and`, `or`, `not` | `&&`, `\|\|`, `!` | `&&`, `\|\|`, `!` |
+| Power | `2 ** 8` | `math.Pow(2, 8)`, floats only | `2_i32.pow(8)` |
+| Whole division | `7 // 2` | `7 / 2` | `7 / 2` |
+| Remainder of `-7 % 3` | `2` | `-1` | `-1` |
+| Same value | `a == b` | `a == b` | `a == b` |
+| Same object | `a is b` | `p == q` on pointers | `std::ptr::eq(a, b)` |
+| Contains | `x in items` | `slices.Contains(items, x)` | `items.contains(&x)` |
+| Is it "true"? | any value works | only a `bool` | only a `bool` |
+
+So `if items:` becomes `if len(items) > 0` in Go, and `if !items.is_empty()` in Rust. Whole division also rounds differently: `-7 // 2` is `-4` in Python, while `-7 / 2` is `-3` in the others.

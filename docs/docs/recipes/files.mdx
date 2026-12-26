@@ -1,0 +1,31 @@
+---
+title: Read and write files
+description: Read a big file line by line and write a summary.
+---
+
+Count how many log lines start with each level, then write the counts as `LEVEL,count`.
+
+<Languages>
+
+```python file=python/recipes/files.py
+```
+
+```go file=go/recipes/files/main.go
+```
+
+```rust file=rust/src/bin/files.rs region=program
+```
+
+</Languages>
+
+For a small file, read it all at once: `path.read_text()`, `os.ReadFile(path)` or `fs::read_to_string(path)`.
+
+## Notes
+
+- **Name the encoding in Python.** Before Python 3.15, the default depends on the system.
+- **Buffer in Go and Rust.** Without `bufio` or `BufWriter`, every small write is a call to the operating system. Python buffers by default.
+- **Flush before you finish.** Dropping a Rust `BufWriter` hides write errors, and Go's `bufio.Writer` never flushes by itself.
+- **In Go, check `scanner.Err()`.** The loop ends the same way at the end of the file and on an error.
+- **Errors name the file** in Python and Go. In Rust they don't, so add it with `with_context`.
+
+If a half-written report would cause trouble, write it safely: see [Clean up resources](/recipes/cleanup).

@@ -1,0 +1,32 @@
+---
+title: Call an HTTP API
+description: One request, with a timeout and every failure handled.
+---
+
+Fetch a user, treat 404 as "no such user", and stop after five seconds.
+
+<Languages>
+
+```python file=python/recipes/http_client.py
+```
+
+```go file=go/recipes/httpclient/main.go
+```
+
+```rust file=rust/src/bin/http_client.rs region=program
+```
+
+</Languages>
+
+**Libraries:** Go uses the standard library. Python's own `urllib` is awkward for this, so most people use `httpx` or `requests`. Rust has no HTTP client in its standard library. `reqwest` is the usual choice, with `serde` to read the JSON and `tokio` to run it.
+
+## Notes
+
+- **A 500 isn't an exception.** All three hand you the response and leave the status to you.
+- **Set a timeout.** Go's default client and `reqwest` wait forever. `httpx` defaults to five seconds.
+- **The five seconds differ.** In Go and Rust they cover the whole request. In `httpx` they cover each wait, so a slow trickle can take longer.
+- **Reuse the client.** It keeps connections open, so the next call is faster.
+- **In Go, close the body,** even if you don't read it. Otherwise the connection leaks.
+- **Missing fields differ.** If `name` isn't in the JSON, Python and Rust fail here. Go gives you `""`.
+
+This makes one attempt. For retries, see [Errors](/concepts/errors#the-whole-program).

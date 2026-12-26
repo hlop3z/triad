@@ -1,0 +1,92 @@
+---
+title: Collections
+description: Lists, dicts, sets and tuples, and their equivalents.
+---
+
+## List
+
+<Compare>
+
+```python file=python/snippets/collections_.py region=list
+```
+
+```go file=go/snippets/collections/collections_test.go region=list
+```
+
+```rust file=rust/tests/snippets/collections.rs region=list
+```
+
+</Compare>
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Length | `len(a)` | `len(a)` | `a.len()` |
+| Last item | `a[-1]` | `a[len(a)-1]` | `a.last()`, an `Option` |
+| Join two | `a + b` | `slices.Concat(a, b)` | `[a, b].concat()` |
+| Insert at 0 | `a.insert(0, x)` | `slices.Insert(a, 0, x)` | `a.insert(0, x)` |
+| Remove at i | `a.pop(i)` | `slices.Delete(a, i, i+1)` | `a.remove(i)` |
+| Reverse in place | `a.reverse()` | `slices.Reverse(a)` | `a.reverse()` |
+| Sort by a key | `a.sort(key=f)` | `slices.SortFunc(a, cmp)` | `a.sort_by_key(f)` |
+| Out of range | `IndexError` | panic | panic; `a.get(i)` gives an `Option` |
+
+Go's `slices.Insert` and `slices.Delete` return the new slice. Keep it, as with `append`.
+
+A Python slice is a copy. In Go and Rust it's a view of the same memory.
+
+## Dict
+
+<Compare>
+
+```python file=python/snippets/collections_.py region=dict
+```
+
+```go file=go/snippets/collections/collections_test.go region=dict
+```
+
+```rust file=rust/tests/snippets/collections.rs region=dict
+```
+
+</Compare>
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Look up | `d[k]`, may raise | `v, ok := d[k]` | `d.get(k)`, an `Option` |
+| Is it there? | `k in d` | `_, ok := d[k]` | `d.contains_key(k)` |
+| Keys, sorted | `sorted(d)` | `slices.Sorted(maps.Keys(d))` | use a `BTreeMap` |
+| Order | insertion | random | random |
+
+Rust's `entry` replaces "check, then insert" and `defaultdict`: `d.entry(k).or_default().push(x)`.
+
+## Set
+
+<Compare>
+
+```python file=python/snippets/collections_.py region=set
+```
+
+```go file=go/snippets/collections/collections_test.go region=set
+```
+
+```rust file=rust/tests/snippets/collections.rs region=set
+```
+
+</Compare>
+
+## Tuple
+
+<Compare>
+
+```python file=python/snippets/collections_.py region=tuple
+```
+
+```go file=go/snippets/collections/collections_test.go region=tuple
+```
+
+```rust file=rust/tests/snippets/collections.rs region=tuple
+```
+
+</Compare>
+
+Go returns several values but has no tuple type, so you can't store the pair in a list. Use a struct for that.
+
+The Rust version also says what happens with an empty list. Python's raises, and Go's panics.

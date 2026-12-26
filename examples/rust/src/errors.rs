@@ -48,7 +48,8 @@ pub async fn find_user_with_retry(
             match find_user(store, id).await {
                 Err(e) if e.is_retryable() && attempt < attempts => {
                     let cap = 50 * 2u64.pow(attempt);
-                    tokio::time::sleep(Duration::from_millis(fastrand::u64(0..cap))).await;
+                    tokio::time::sleep(Duration::from_millis(fastrand::u64(0..cap)))
+                        .await;
                     attempt += 1;
                 }
                 result => return result,

@@ -1,0 +1,107 @@
+---
+title: Functions
+description: Keyword arguments, *args, closures and their equivalents.
+---
+
+## Default and keyword arguments
+
+<Compare>
+
+```python file=python/snippets/functions.py region=options
+```
+
+```go file=go/snippets/functions/functions_test.go region=options
+```
+
+```rust file=rust/tests/snippets/functions.rs region=options
+```
+
+</Compare>
+
+And the call:
+
+<Compare>
+
+```python file=python/snippets/functions.py region=call
+```
+
+```go file=go/snippets/functions/functions_test.go region=call
+```
+
+```rust file=rust/tests/snippets/functions.rs region=call
+```
+
+</Compare>
+
+Neither Go nor Rust has default or keyword arguments. For one or two parameters, just pass them. For more, use a struct, so each value is named at the call.
+
+Go fills in missing fields with zero, so choose names that make zero the right default. That's why it's `NoTLS` and not `TLS`.
+
+You'll also meet the **builder** in Rust libraries, such as `Client::builder().timeout(t).build()`, and **functional options** in Go ones, such as `New(WithTimeout(t))`. Both suit public APIs with many settings.
+
+## `*args`
+
+<Compare>
+
+```python file=python/snippets/functions.py region=variadic
+```
+
+```go file=go/snippets/functions/functions_test.go region=variadic
+```
+
+```rust file=rust/tests/snippets/functions.rs region=variadic
+```
+
+</Compare>
+
+<Compare>
+
+```python file=python/snippets/functions.py region=spread
+```
+
+```go file=go/snippets/functions/functions_test.go region=spread
+```
+
+```rust file=rust/tests/snippets/functions.rs region=spread
+```
+
+</Compare>
+
+## `**kwargs`
+
+There's no equivalent, and you rarely want one. If you know the keys, use a struct. If they're really unknown, such as headers or labels, take a map: `map[string]string` or `HashMap<String, String>`.
+
+## Closures
+
+<Compare>
+
+```python file=python/snippets/functions.py region=closure
+```
+
+```go file=go/snippets/functions/functions_test.go region=closure
+```
+
+```rust file=rust/tests/snippets/functions.rs region=closure
+```
+
+</Compare>
+
+Go closures share the outer variable. Rust closures borrow it, or take it with `move`, which you need when the closure outlives the function.
+
+The three Rust closure types say what a closure does with what it captured:
+
+| Type | It | You can call it |
+| --- | --- | --- |
+| `Fn` | only reads | many times |
+| `FnMut` | changes it | many times, one at a time |
+| `FnOnce` | gives it away | once |
+
+## At a glance
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Return | `return x` | `return x` | the last expression, with no `;` |
+| Several results | a tuple | `return a, b` | a tuple |
+| Anonymous | `lambda x: x + 1` | `func(x int) int { return x + 1 }` | `\|x\| x + 1` |
+| Function type | `Callable[[int], int]` | `func(int) int` | `impl Fn(i32) -> i32` |
+| Overloading | no | no | no |

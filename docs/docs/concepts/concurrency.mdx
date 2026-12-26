@@ -1,0 +1,66 @@
+---
+title: Concurrency
+description: Tasks, goroutines, threads and channels.
+---
+
+Doing several things at once. First decide which kind you have: mostly *waiting* (network, disk) or mostly *computing*.
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Waiting | `asyncio` | goroutines | `async` with Tokio |
+| Computing | processes | goroutines | threads, or the `rayon` library |
+| Needs `async` functions | yes | no | yes |
+| Comes with the language | yes | yes | threads do; Tokio is a library |
+
+To start a few tasks and wait for them all, see [Think: several things at once](/think#several-things-at-once). To cap how many run, see the recipe [Run tasks with a limit](/recipes/concurrent-limit).
+
+## Pass work through a channel
+
+One side produces, the other consumes, and a full channel makes the producer wait.
+
+<Compare>
+
+```python file=python/snippets/concurrency.py region=channel
+```
+
+```go file=go/snippets/concurrency/concurrency_test.go region=channel
+```
+
+```rust file=rust/tests/snippets/concurrency.rs region=channel
+```
+
+</Compare>
+
+## Use every core
+
+<Compare>
+
+```python file=python/snippets/concurrency.py region=cpu
+```
+
+```go file=go/snippets/concurrency/concurrency_test.go region=cpu
+```
+
+```rust file=rust/tests/snippets/concurrency.rs region=cpu
+```
+
+</Compare>
+
+Python normally runs one thread of Python code at a time, because of the GIL. Separate processes avoid that, but arguments and results get copied between them. Python 3.14 also has an official build without the GIL, which you have to choose.
+
+Go and Rust threads run in parallel with no extra step. In both examples each worker writes or returns its own result, so there's nothing to lock.
+
+## Key differences
+
+- **Go** hides the difference between blocking and async code. Write it as if it blocks, and the runtime switches goroutines for you.
+- **Rust** checks at compile time that what you send to another thread is safe to send. You'll see this as an error about `Send` or `Sync`.
+- **Rust async needs a runtime** that you pick. Tokio is the usual one. If you're not doing much network work, plain threads are simpler.
+
+## Pitfalls
+
+- **In Python, calling blocking code in an `async` function.** Everything stops. Use `await asyncio.to_thread(func)`.
+- **In Python, dropping the result of `create_task`.** The task may be garbage collected before it finishes. Use a `TaskGroup`.
+- **In Go, starting a goroutine without knowing how it ends.** If it waits on a channel nobody uses, it stays forever. Give it a `ctx`.
+- **In Go, closing a channel from the receiving side.** The next send panics. Only the sender closes.
+- **In Rust, calling a function and forgetting `.await`.** Nothing happens. The compiler warns you.
+- **In Rust, long computation in an async task.** It blocks others, as in Python. Use `tokio::task::spawn_blocking`.

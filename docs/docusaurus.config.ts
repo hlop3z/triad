@@ -15,7 +15,11 @@ const config: Config = {
   title: "Triad",
   tagline: "One problem. Three languages. Different ways of thinking.",
   favicon: "img/logo.svg",
-  future: { v4: true },
+  future: {
+    v4: true,
+    // The cache can't see edits to /examples, so pages would keep old snippets.
+    faster: { rspackPersistentCache: false },
+  },
 
   url: "https://hlop3z.github.io",
   baseUrl: "/triad/",
@@ -65,7 +69,10 @@ const config: Config = {
       title: "Triad",
       logo: { alt: "", src: "img/logo.svg" },
       items: [
-        { to: "/concepts/errors", label: "Errors", position: "left" },
+        { to: "/think", label: "Think", position: "left" },
+        { to: "/reference/basics", label: "Quick reference", position: "left" },
+        { to: "/concepts/data-modeling", label: "Core concepts", position: "left" },
+        { to: "/recipes/http-client", label: "Recipes", position: "left" },
         { href: repo, label: "GitHub", position: "right" },
       ],
     },

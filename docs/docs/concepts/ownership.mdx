@@ -1,0 +1,69 @@
+---
+title: Ownership (Rust only)
+description: Moves, borrowing and lifetimes, and what the compiler errors mean.
+---
+
+Python and Go use a garbage collector to decide when memory is free. Rust decides while compiling, with three rules:
+
+1. Every value has one owner.
+2. When the owner goes out of scope, the value is freed.
+3. You can lend a value to many readers, or to one writer, but not both at once.
+
+The third rule is the one you'll meet most. It also rules out data races, because two threads can't change the same value without a lock.
+
+## Moving
+
+Passing a value gives it away.
+
+```rust file=rust/tests/snippets/ownership.rs region=move
+```
+
+## Borrowing
+
+Most functions only need to look, so they take a reference. Write `&str` and `&[T]` in parameters, and `String` and `Vec<T>` in structs that keep the data.
+
+```rust file=rust/tests/snippets/ownership.rs region=borrow
+```
+
+## Many readers, or one writer
+
+```rust file=rust/tests/snippets/ownership.rs region=rule
+```
+
+This isn't fussiness. `push` may move the whole list to a bigger piece of memory, which would leave `first` pointing at nothing. Python has a cousin of this bug: changing a list while looping over it.
+
+## Lifetimes
+
+A lifetime ties a returned reference to the input it came from. You only write one when the compiler can't work it out.
+
+```rust file=rust/tests/snippets/ownership.rs region=lifetime
+```
+
+`'a` doesn't make anything live longer. It says "the result is valid only while both inputs are".
+
+## When one owner isn't enough
+
+```rust file=rust/tests/snippets/ownership.rs region=shared
+```
+
+| You need | Use |
+| --- | --- |
+| Several owners on one thread | `Rc<T>` |
+| Several owners across threads | `Arc<T>` |
+| Several owners that also change it | `Rc<RefCell<T>>`, or `Arc<Mutex<T>>` across threads |
+
+## What the errors mean
+
+| Compiler says | It means | Try first |
+| --- | --- | --- |
+| E0382: use of moved value | You gave it away earlier | Pass `&value` instead |
+| E0499: borrowed as mutable more than once | Two writers at once | Finish with the first before starting the second |
+| E0502: borrowed as mutable and immutable | A reader is still in use | Move the reader's last use up, or copy out what you need |
+| E0505: moved out while borrowed | You gave it away while someone was looking | Let the borrow end first |
+| E0597: does not live long enough | The reference outlives its owner | Return the owned value, not a reference |
+
+## Pitfalls
+
+- **Storing references in structs too early.** It spreads lifetimes through your code. Own the data (`String`, `Vec`) until you have a reason not to.
+- **Building linked structures the Python way.** Parent and child pointing at each other means two owners. Keep the nodes in a `Vec` and refer to them by index.
+- **Reaching for `Rc<RefCell<T>>` first.** It moves the check to run time, where breaking the rule panics.

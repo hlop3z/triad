@@ -1,0 +1,64 @@
+---
+title: Shared state
+description: Locks, and what each language does when you forget one.
+---
+
+Several threads or tasks using the same data, where at least one changes it.
+
+## A counter behind a lock
+
+<Compare>
+
+```python file=python/snippets/shared.py region=counter
+```
+
+```go file=go/snippets/shared/shared_test.go region=counter
+```
+
+```rust file=rust/tests/snippets/shared.rs region=counter
+```
+
+</Compare>
+
+In Rust, the data lives *inside* the `Mutex`, so you can't reach it without locking. In Python and Go, the lock and the data are neighbours, and a comment is what connects them.
+
+`into_inner` handles a "poisoned" lock: one whose holder panicked. Counts are still usable after that. For data that might be half updated, let it panic with `.lock().unwrap()`.
+
+## Share it
+
+<Compare>
+
+```python file=python/snippets/shared.py region=use
+```
+
+```go file=go/snippets/shared/shared_test.go region=use
+```
+
+```rust file=rust/tests/snippets/shared.rs region=use
+```
+
+</Compare>
+
+`thread::scope` lets threads borrow `counter`, because they're sure to finish first. For threads or tasks that may outlive the function, share an `Arc<Counter>` instead.
+
+## If you forget the lock
+
+- **Python:** `count += 1` can lose updates. The GIL protects the interpreter, not your logic.
+- **Go:** it compiles, and results are wrong now and then. Run your tests with `go test -race`. It reports races that actually happen during the run.
+- **Rust:** it doesn't compile.
+
+## Pick the simplest tool
+
+1. **Don't share.** Give each worker its own data and combine the results at the end.
+2. **Pass it on.** Send the data through a [channel](/concepts/concurrency#pass-work-through-a-channel), so one worker has it at a time.
+3. **Lock it.** Best for a small piece of state, such as a cache or counter.
+
+For a single number, use an atomic: `atomic.Int64` in Go, `AtomicU64` in Rust.
+
+## Pitfalls
+
+- **In Python async code, using `threading.Lock`.** It can freeze the event loop. Use `asyncio.Lock`, and only if you `await` while holding it.
+- **In Go, copying a struct that contains a mutex.** The copy has its own lock. Use pointer methods. `go vet` catches this.
+- **In Go, using a map from several goroutines without a lock.** The program can crash, not just miscount.
+- **In Rust, holding a `Mutex` guard across an `.await`.** Unlock first, or use `tokio::sync::Mutex` when you really must hold it.
+- **In all three, doing slow work while holding a lock.** Copy out what you need, unlock, then work.

@@ -1,0 +1,62 @@
+---
+title: Missing values
+description: None, zero values and Option.
+---
+
+"There's no value here" is a normal answer, not an error. The question is whether the language makes you notice.
+
+## Use a default
+
+<Compare>
+
+```python file=python/snippets/missing.py region=default
+```
+
+```go file=go/snippets/missing/missing_test.go region=default
+```
+
+```rust file=rust/tests/snippets/missing.rs region=default
+```
+
+</Compare>
+
+Go's second line is the trap. A missing key gives you `0`, which looks like a real answer.
+
+## An optional field
+
+<Compare>
+
+```python file=python/snippets/missing.py region=field
+```
+
+```go file=go/snippets/missing/missing_test.go region=field
+```
+
+```rust file=rust/tests/snippets/missing.rs region=field
+```
+
+</Compare>
+
+Go has two ways to say "not set": let the zero value mean it, which is simplest, or use a pointer when zero and "not set" must differ. The function above needs the second.
+
+## Several steps that may be missing
+
+Rust's `?` works on `Option` too, and returns `None` at the first gap:
+
+```rust file=rust/tests/snippets/missing.rs region=chain
+```
+
+## Key differences
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Absence is | `None` | `false`, `nil`, or a zero value | `None` in an `Option<T>` |
+| Shown in the type | only as a hint | no | yes |
+| If you forget to check | `AttributeError` | a zero value, or a panic on `nil` | it doesn't compile |
+
+## Pitfalls
+
+- **In Python, `value or default`.** It also replaces `0`, `""` and `[]`. Use `is None`.
+- **In Go, returning `nil, nil` for "not found".** The caller sees no error, uses the pointer, and panics. Return `ok`, or an error such as `ErrNotFound`.
+- **In Go, writing to a nil map.** Reading one is fine, but writing panics. Create it with `make` or `{}`.
+- **In Rust, `unwrap()` to get at the value.** It turns the compiler's reminder back into a crash. Use `if let`, `let … else` or `unwrap_or`.

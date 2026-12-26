@@ -1,0 +1,31 @@
+---
+title: Commands
+description: Run, build, test, format, lint and add dependencies.
+---
+
+The Python column uses [uv](https://docs.astral.sh/uv/). Go and Rust include everything here unless noted.
+
+| To | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Start a project | `uv init app` | `go mod init example.com/app` | `cargo new app` |
+| Run it | `uv run main.py` | `go run .` | `cargo run` |
+| Pass arguments | `uv run main.py --x` | `go run . --x` | `cargo run -- --x` |
+| Check without running | `mypy .` (add it) | `go vet ./...` | `cargo check` |
+| Build for release | `uv build` | `go build` | `cargo build --release` |
+| Test | `python -m unittest`, or `pytest` (add it) | `go test ./...` | `cargo test` |
+| Run one test | `pytest -k name` | `go test -run Name ./...` | `cargo test name` |
+| Format | `ruff format` (add it) | `gofmt -w .` | `cargo fmt` |
+| Lint | `ruff check` (add it) | `go vet ./...`, or `golangci-lint run` (install it) | `cargo clippy` |
+| Add a dependency | `uv add httpx` | `go get example.com/pkg` | `cargo add serde` |
+| Remove unused ones | `uv remove httpx` | `go mod tidy` | `cargo remove serde` |
+| Update them | `uv lock --upgrade` | `go get -u ./...` | `cargo update` |
+| Install a tool | `uv tool install ruff` | `go install example.com/tool@latest` | `cargo install ripgrep` |
+| Read the docs | `python -m pydoc json` | `go doc strings.Cut` | `cargo doc --open` |
+
+## Worth knowing
+
+- **Go:** `go test -race ./...` finds data races, and `go test -bench .` runs benchmarks.
+- **Go:** set `GOOS=linux GOARCH=amd64` before `go build` to build for another system.
+- **Rust:** use `cargo check` while you work. It finds the same type and borrow errors as a build, and finishes sooner.
+- **Rust:** `cargo run` makes a slow debug build. Add `--release` before you judge speed.
+- **Rust:** `rustc --explain E0382` explains a compiler error, with examples.

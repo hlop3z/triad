@@ -18,10 +18,7 @@ struct FakeStore {
 
 impl FakeStore {
     fn new(steps: &'static [Step]) -> Self {
-        Self {
-            steps,
-            calls: Cell::new(0),
-        }
+        Self { steps, calls: Cell::new(0) }
     }
 }
 
@@ -67,8 +64,6 @@ async fn deadline() {
 
 #[tokio::test]
 async fn cause_is_kept() {
-    let err = find_user(&FakeStore::new(&[Step::Lost]), 42)
-        .await
-        .unwrap_err();
+    let err = find_user(&FakeStore::new(&[Step::Lost]), 42).await.unwrap_err();
     assert!(err.source().is_some());
 }

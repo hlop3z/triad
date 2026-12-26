@@ -1,0 +1,71 @@
+---
+title: Data modeling
+description: Classes, structs and enums.
+---
+
+A Python class bundles data, behavior and inheritance. Go and Rust keep them apart: a struct holds data, methods are attached to it, and there's no inheritance.
+
+## A record with a method
+
+<Compare>
+
+```python file=python/snippets/modeling.py region=model
+```
+
+```go file=go/snippets/modeling/modeling_test.go region=model
+```
+
+```rust file=rust/tests/snippets/modeling.rs region=model
+```
+
+</Compare>
+
+Go fields you leave out get a zero value, so `Item{Name: "pen"}` has a quantity of 0, not 1. Rust makes you set every field, or say `..Default::default()`.
+
+## One of several kinds
+
+<Compare>
+
+```python file=python/snippets/modeling.py region=variants
+```
+
+```go file=go/snippets/modeling/modeling_test.go region=variants
+```
+
+```rust file=rust/tests/snippets/modeling.rs region=variants
+```
+
+</Compare>
+
+A Rust enum is a closed list whose variants carry their own data. It's the tool Python developers most often miss when they start: use it wherever you'd reach for a class with subclasses, or a string field called `type`.
+
+Go has no equivalent. An interface with an unexported method is the usual substitute, but the compiler won't tell you when a `switch` misses a case.
+
+## Reusing another type
+
+<Compare>
+
+```python file=python/snippets/modeling.py region=reuse
+```
+
+```go file=go/snippets/modeling/modeling_test.go region=reuse
+```
+
+```rust file=rust/tests/snippets/modeling.rs region=reuse
+```
+
+</Compare>
+
+Go's embedding looks like inheritance, but it isn't. `Admin` *has* a `User`, and you can't pass an `Admin` where a `User` is expected.
+
+## Key differences
+
+- **Identity:** two Python names can point at one object. Go and Rust structs are values, so `==` compares their contents. In Rust you ask for that with `#[derive(PartialEq)]`.
+- **Constructors:** Go uses a plain function such as `NewCounter()`. Rust uses `Type::new()`. Neither is special syntax.
+- **Visibility:** Python's `_name` is a request. Go exports names that start with a capital letter. Rust keeps everything private until you write `pub`.
+
+## Pitfalls
+
+- **In Go, leaving a field out by accident.** The code compiles and the field is zero. Make zero a sensible default, or check it in a constructor.
+- **In Go, using `map[string]any` as a dict.** You lose every check the compiler could do. Define a struct.
+- **In Rust, a struct full of `Option` fields and flags.** If only some combinations make sense, use an enum with one variant for each.

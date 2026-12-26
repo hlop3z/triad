@@ -1,0 +1,50 @@
+---
+title: Write tests
+description: Table-driven tests, a fake dependency and error cases.
+---
+
+The code under test works out a shipping price. It asks something else for the rate, so a test can pass in a fake.
+
+<Languages>
+
+```python file=python/recipes/shipping.py
+```
+
+```go file=go/recipes/shipping/shipping.go
+```
+
+```rust file=rust/src/shipping.rs region=code
+```
+
+</Languages>
+
+And the tests:
+
+<Languages>
+
+```python file=python/tests/test_shipping.py
+```
+
+```go file=go/recipes/shipping/shipping_test.go
+```
+
+```rust file=rust/src/shipping.rs region=test
+```
+
+</Languages>
+
+**Libraries:** all three use what comes with the language. Many Python projects prefer `pytest`, which needs less code.
+
+## Where tests live
+
+- **Python:** in `tests/`, in files named `test_*.py`.
+- **Go:** next to the code, in `*_test.go`. They're in the same package, so they can see private names.
+- **Rust:** unit tests go in the same file, in a `tests` module that's left out of normal builds. Tests of the public API go in `tests/`.
+
+## Notes
+
+- **Name each case.** When one fails, the name tells you which.
+- **Prefer a small fake to a mocking library.** There's no `mock.patch` in Go or Rust, because you can't replace a function while the program runs. Pass the dependency in.
+- **Go has no `assert`.** Compare and call `t.Errorf`, which carries on, or `t.Fatal`, which stops.
+- **Tests run in parallel in Rust** by default, so don't share files or environment variables between them. Go runs packages in parallel, and tests in one package in order.
+- **A Rust test can return a `Result`,** so you can use `?` in it.

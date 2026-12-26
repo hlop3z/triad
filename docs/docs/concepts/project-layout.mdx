@@ -1,0 +1,72 @@
+---
+title: Project layout
+description: Packages, modules and crates.
+---
+
+How files become a program, and what other code can see.
+
+## A small application
+
+**Python**
+
+```text
+tally/
+├── pyproject.toml      name, dependencies, Python version
+├── uv.lock             exact versions
+├── src/tally/
+│   ├── __init__.py
+│   ├── __main__.py     python -m tally
+│   └── words.py
+└── tests/
+    └── test_words.py
+```
+
+**Go**
+
+```text
+tally/
+├── go.mod              module path, dependencies, Go version
+├── go.sum              checksums
+├── main.go             package main
+└── internal/words/     only this module can import it
+    ├── words.go
+    └── words_test.go   tests sit next to the code
+```
+
+**Rust**
+
+```text
+tally/
+├── Cargo.toml          name, dependencies, edition
+├── Cargo.lock          exact versions
+├── src/
+│   ├── main.rs         the program
+│   └── lib.rs          the logic, usable from tests; unit tests go inside
+└── tests/
+    └── cli.rs          tests that use only the public API
+```
+
+The recipe [Lay out a small application](/recipes/small-app) has the code for this one.
+
+## What the words mean
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| One file | a module | part of a package | a module |
+| One folder | a package | a package | a module with submodules |
+| What you publish | a distribution | a module | a crate |
+| Import | `from tally.words import top` | `import "example.com/tally/internal/words"` | `use tally::words::top;` |
+| Private | `_name`, by convention | lowercase names | everything without `pub` |
+
+## Key differences
+
+- **Go:** all files in a folder share one namespace, so you don't import between them. Splitting a file changes nothing for anyone else.
+- **Rust:** files aren't found by themselves. `mod words;` in `lib.rs` is what adds `words.rs` to the crate.
+- **Go and Rust** don't need a virtual environment. Dependencies belong to the project from the start.
+
+## Pitfalls
+
+- **In Go, circular imports.** They don't compile. Move the shared part into a third package, or define an interface where it's used.
+- **In Go, packages called `utils` or `models`.** Callers read `utils.Parse`. Name a package after what it provides.
+- **In Go, copying a big "standard layout" on day one.** `main.go` and one or two packages are plenty.
+- **In Rust, one file per struct.** Keep related types together, and split when a file gets hard to read.

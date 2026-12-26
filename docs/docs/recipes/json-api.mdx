@@ -1,0 +1,36 @@
+---
+title: Serve a small JSON API
+description: Two routes, input checks and JSON errors.
+---
+
+Create a note, then read it back. Notes stay in memory.
+
+<Languages>
+
+```python file=python/recipes/json_api.py
+```
+
+```go file=go/recipes/jsonapi/main.go
+```
+
+```rust file=rust/src/bin/json_api.rs region=program
+```
+
+</Languages>
+
+Try it:
+
+```sh
+curl -i localhost:8000/notes -H 'Content-Type: application/json' -d '{"text": "hi"}'
+curl -i localhost:8000/notes/1
+```
+
+**Libraries:** FastAPI is the usual choice in Python, and `axum` in Rust. In Go, the standard library is enough: since Go 1.22, its router understands methods and `{id}`.
+
+## Notes
+
+- **Checking input:** FastAPI does it from the types. `axum` checks the shape, and you check the rest. In Go you do it all.
+- **Shared data:** Go and Rust handle requests in parallel, so the notes need a lock. The Python functions never `await` while changing them, so they can't interrupt each other. That holds for one process only.
+- **In Go, `return` after writing an error.** Nothing stops the handler for you.
+- **In Go, limit the body and set a timeout,** as shown. By default there's neither.
+- **Before you deploy,** add graceful shutdown: `server.Shutdown(ctx)` in Go, `with_graceful_shutdown` in `axum`. FastAPI's server does it already.

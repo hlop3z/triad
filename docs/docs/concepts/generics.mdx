@@ -1,0 +1,52 @@
+---
+title: Generics
+description: Type parameters, constraints and trait bounds.
+---
+
+One piece of code that works for many types without losing track of which type it has. In Python this only helps the type checker. In Go and Rust, it decides whether the code compiles.
+
+## A generic function
+
+<Compare>
+
+```python file=python/snippets/generics.py region=function
+```
+
+```go file=go/snippets/generics/generics_test.go region=function
+```
+
+```rust file=rust/tests/snippets/generics.rs region=function
+```
+
+</Compare>
+
+The part after the colon in Rust, or the word after the name in Go, says what the type must support. A map key must be `comparable` in Go, and `Eq + Hash` in Rust. Without that, you couldn't use it as a key.
+
+## A generic type
+
+<Compare>
+
+```python file=python/snippets/generics.py region=type
+```
+
+```go file=go/snippets/generics/generics_test.go region=type
+```
+
+```rust file=rust/tests/snippets/generics.rs region=type
+```
+
+</Compare>
+
+Notice the empty case. Go can't return "nothing" for an unknown type, so it returns the zero value and `false`.
+
+## Key differences
+
+- **Python** has the most flexible hints, and ignores them all at run time.
+- **Go** keeps generics small on purpose. Use them for containers and helpers. For behavior, use an interface.
+- **Rust** uses them everywhere, and `where` clauses can get long. Each type gets its own compiled version: fast code, slower builds.
+
+## Pitfalls
+
+- **In Go, reaching for `any`.** It accepts everything and tells you nothing, and you need a type switch to get the value back. A type parameter keeps the type.
+- **In Go, using a type parameter where an interface would do.** If you only call a method, `func f(r io.Reader)` is simpler than `func f[R io.Reader](r R)`.
+- **In Rust, adding bounds "just in case".** Ask only for what the body uses. The compiler will tell you what's missing.

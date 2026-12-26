@@ -1,0 +1,76 @@
+---
+title: Shared behavior
+description: Protocols, interfaces and traits.
+---
+
+Code that works with any type that can do a certain thing. Python checks when the method is called. Go and Rust check when you compile.
+
+## Define it
+
+<Compare>
+
+```python file=python/snippets/behavior.py region=define
+```
+
+```go file=go/snippets/behavior/behavior_test.go region=define
+```
+
+```rust file=rust/tests/snippets/behavior.rs region=define
+```
+
+</Compare>
+
+In Go, `Book` never mentions `Priced`. In Rust, the link is explicit, and it can live next to the trait or next to the type.
+
+## Use it
+
+<Compare>
+
+```python file=python/snippets/behavior.py region=use
+```
+
+```go file=go/snippets/behavior/behavior_test.go region=use
+```
+
+```rust file=rust/tests/snippets/behavior.rs region=use
+```
+
+</Compare>
+
+Then pass a mix of types:
+
+<Compare>
+
+```python file=python/snippets/behavior.py region=mix
+```
+
+```go file=go/snippets/behavior/behavior_test.go region=mix
+```
+
+```rust file=rust/tests/snippets/behavior.rs region=mix
+```
+
+</Compare>
+
+Rust gives you a choice that the others make for you. Generics (`T: Priced`) are resolved when compiling and take one type at a time. `dyn Priced` is resolved while running and allows a mix. Start with generics, and use `dyn` when you need the mix.
+
+## Adding behavior to a type you don't own
+
+Rust lets you implement your own trait for an existing type:
+
+```rust file=rust/tests/snippets/behavior.rs region=extend
+```
+
+Python can do this by patching the class, which affects everyone. Go can't: write a function, or wrap the type.
+
+## Key differences
+
+- **Who defines it:** in Go, the *user* of the behavior defines the interface, often with one method. In Rust, the *provider* usually publishes the trait.
+- **Default methods:** a Rust trait can include working methods, like a Python base class. A Go interface can't.
+- **Standard hooks:** Python's `__str__`, `__eq__` and `__iter__` are `String()` and nothing much else in Go, and the traits `Display`, `PartialEq` and `Iterator` in Rust.
+
+## Pitfalls
+
+- **In Go, defining an interface before you need one.** Start with the concrete type. Add an interface when there's a second implementation, or a test needs a fake.
+- **In Go, returning a nil pointer as an interface.** The interface holds a type, so it isn't `nil`, and `err != nil` is true. Return a plain `nil`.
+- **In Rust, using `Box<dyn Trait>` everywhere** because it feels like Python. If you know the full list of types, an enum is simpler.

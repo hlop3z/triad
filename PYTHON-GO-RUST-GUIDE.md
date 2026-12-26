@@ -1,10 +1,9 @@
 # Brief: Python → Go and Rust field guide
 
-Status: started (2026-12-26). The site and the sample
-[Errors page](docs/docs/concepts/errors.mdx) are built. Next: review that page and
-adjust the template before writing the rest.
+Status: first version written (2026-12-26). Every page below exists in
+[docs/docs](docs/docs), starting with [Think](docs/docs/think.mdx).
 
-To continue, give this file to whoever writes the docs, person or AI.
+Give this file to whoever edits the docs, person or AI.
 
 ## Goal
 

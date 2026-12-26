@@ -1,0 +1,29 @@
+---
+title: Run tasks with a limit
+description: Many tasks, a few at a time, with every error collected.
+---
+
+Process a list with at most two running at once. One failure doesn't stop the rest, and results come back in order.
+
+<Languages>
+
+```python file=python/recipes/limit.py
+```
+
+```go file=go/recipes/limit/main.go
+```
+
+```rust file=rust/src/bin/limit.rs region=program
+```
+
+</Languages>
+
+**Libraries:** Python and Go need nothing extra. Rust uses `futures` for `buffered`, and `tokio` to run it.
+
+## Notes
+
+- **To stop at the first failure instead:** in Python, let the exception leave the `TaskGroup`. In Go, use `errgroup` with `SetLimit`. In Rust, use `try_buffered`, or collect into a `Result`.
+- **To take results as they finish:** `asyncio.as_completed` in Python, a results channel in Go, and `buffer_unordered` in Rust.
+- **The Python version starts every task at once,** and the semaphore holds them back. With millions of items, use a fixed set of workers and a queue.
+- **In Go, writing to `results[i]` needs no lock,** because each goroutine has its own slot. Appending to a shared slice would.
+- **In Rust, `buffered` runs everything in one task.** That's right for waiting. For computing, see [Use every core](/concepts/concurrency#use-every-core).

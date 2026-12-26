@@ -29,13 +29,15 @@ Put the code in `examples/`, with a test. Then point an empty code fence at it:
 `region` is optional. It picks the lines between `// region define` and
 `// endregion` (`#` in Python). A missing file or region fails the build.
 
+While `pnpm dev` is running, save the page again to pick up a change in `examples/`.
+
 Wrap short snippets in `<Compare>` to show them all at once, and long programs in
 `<Languages>` to put them in tabs.
 
 ## Test the examples
 
 ```sh
-cd examples/python && python -m unittest
+cd examples/python && uv run python -m unittest
 cd examples/go && go test ./...
-cd examples/rust && cargo test
+cd examples/rust && cargo test --workspace
 ```

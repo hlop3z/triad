@@ -2,3 +2,19 @@
 name = "triad-examples"
 version = "0"
 requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.168.5",
+    "httpx>=0.29.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"recipes/cleanup.py" = ["SIM115"] # closed by the `with file` just below
+"recipes/limit.py" = ["BLE001"] # hands every failure back to the caller

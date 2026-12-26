@@ -1,0 +1,39 @@
+---
+title: Clean up resources
+description: with, defer and Drop, used to replace a file safely.
+---
+
+Replace a file so that readers never see half of it. Write to a temporary file next to it, then rename. If anything fails, delete the temporary file and leave the original alone.
+
+<Languages>
+
+```python file=python/recipes/cleanup.py
+```
+
+```go file=go/recipes/cleanup/main.go
+```
+
+```rust file=rust/src/bin/cleanup.rs region=program
+```
+
+</Languages>
+
+**Libraries:** only Rust needs one. `tempfile` creates the file and deletes it on drop.
+
+## How cleanup is tied to the work
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Tool | `with` | `defer` | `Drop` |
+| Runs at the end of | the block | the function | the value's scope |
+| Order | last opened, first closed | last deferred, first run | last declared, first dropped |
+| Can it fail? | yes, it raises | yes, if you keep the error | no way to report it |
+| Can you forget it? | yes | yes | no |
+
+## Notes
+
+- **Write your own:** `@contextmanager` in Python, a function that takes a callback in Go, `impl Drop` in Rust.
+- **In Go, a deferred call can change the result** if you name it, as `(err error)` does here. That's how cleanup reports a problem.
+- **In Go, don't `defer` inside a long loop.** Nothing runs until the function returns. Move the body into a function.
+- **In Go, `os.Exit` and `log.Fatal` skip deferred calls.** Call them only in `main`, as here.
+- **In Rust, call the step that can fail yourself.** That's why `persist` and `sync_all` are explicit.

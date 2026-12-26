@@ -1,0 +1,18 @@
+//! Short snippets shown on the site. Each module is one page.
+
+mod basics;
+mod behavior;
+mod branching;
+mod cancellation;
+mod collections;
+mod concurrency;
+mod decorators;
+mod functions;
+mod generics;
+mod iteration;
+mod memory;
+mod missing;
+mod modeling;
+mod ownership;
+mod shared;
+mod think;

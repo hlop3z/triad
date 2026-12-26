@@ -1,0 +1,54 @@
+---
+title: Branching on shape
+description: match, type switches and pattern matching.
+---
+
+Choosing what to do by what a value *is*, and pulling out its parts in the same step.
+
+## By type
+
+<Compare>
+
+```python file=python/snippets/branching.py region=types
+```
+
+```go file=go/snippets/branching/branching_test.go region=types
+```
+
+```rust file=rust/tests/snippets/branching.rs region=types
+```
+
+</Compare>
+
+Rust checks that you covered every case. Add a variant to `Payment`, and the compiler lists every `match` you need to update. Python's type checkers can do this if you ask them to. Go can't, so the `default` case has to complain.
+
+## By structure
+
+<Compare>
+
+```python file=python/snippets/branching.py region=command
+```
+
+```go file=go/snippets/branching/branching_test.go region=command
+```
+
+```rust file=rust/tests/snippets/branching.rs region=command
+```
+
+</Compare>
+
+Go has no patterns for the contents of a list. Check the length, then index.
+
+## Key differences
+
+- **Python's `match`** does nothing when no case fits. Add `case _` unless that's what you want.
+- **Go's `switch`** doesn't fall through, so there's no `break` to write. With no value after `switch`, it's a tidy chain of `if`s.
+- **Rust's `match`** gives you a value, so it can sit on the right of `let` or be a function's whole body.
+
+For one case, Rust has shorter forms: `if let Some(x) = value { … }`, and `let Some(x) = value else { return };` when you want to leave early.
+
+## Pitfalls
+
+- **In Python, `case RED:`.** A bare name captures anything. Use a dotted name such as `case Color.RED:`.
+- **In Go, `x.(Card)` without `ok`.** It panics if the type is wrong. Write `card, ok := x.(Card)`.
+- **In Rust, ending with `_ =>` out of habit.** It hides the compiler's warning when someone adds a variant. List the cases if you own the enum.

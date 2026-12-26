@@ -1,0 +1,39 @@
+---
+title: Parse and write JSON
+description: Required, optional and unknown fields.
+---
+
+Read a config with one required field, one default and one optional field. Reject anything else, so a typo like `"prot"` doesn't go unnoticed.
+
+<Languages>
+
+```python file=python/recipes/json_config.py
+```
+
+```go file=go/recipes/jsonconfig/main.go
+```
+
+```rust file=rust/src/bin/json_config.rs region=program
+```
+
+</Languages>
+
+**Libraries:** Go's `encoding/json` is in the standard library. Python's `json` gives you plain dicts, so use Pydantic to check them. `serde` is the standard answer in Rust.
+
+## What happens by default
+
+| | Python (Pydantic) | Go | Rust (serde) |
+| --- | --- | --- | --- |
+| A field is missing | error | zero value | error, unless it's an `Option` |
+| An unknown field | ignored | ignored | ignored |
+| `"80"` for a number | converted | error | error |
+| `null` for a number | error | ignored; keeps the old value | error |
+| Different letter case | no match | matches anyway | no match |
+
+## Notes
+
+- **In Go, only exported fields count.** A lowercase field is skipped without a word.
+- **In Go, a missing field and a zero look the same.** Use a pointer when you need to tell them apart.
+- **Pydantic reports every problem at once.** Go and `serde` stop at the first.
+- **Unknown fields:** reject them in config files. Accept them from other services, so they can add fields without breaking you.
+- **For JSON of unknown shape,** use `dict` in Python, `map[string]any` in Go, or `serde_json::Value` in Rust.

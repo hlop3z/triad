@@ -1,0 +1,71 @@
+---
+title: Iteration
+description: Comprehensions, loops, iterator adapters and generators.
+---
+
+Going through items one at a time, and building something from them.
+
+## Filter, transform, collect
+
+<Compare>
+
+```python file=python/snippets/iteration.py region=pipeline
+```
+
+```go file=go/snippets/iteration/iteration_test.go region=pipeline
+```
+
+```rust file=rust/tests/snippets/iteration.rs region=pipeline
+```
+
+</Compare>
+
+The Go version is longer on purpose. A plain loop is the idiomatic way, and nobody will ask you to shorten it.
+
+In Rust, nothing happens until something like `collect` or `sum` asks for items. The chain compiles to about the same code as a loop.
+
+## With an index
+
+<Compare>
+
+```python file=python/snippets/iteration.py region=index
+```
+
+```go file=go/snippets/iteration/iteration_test.go region=index
+```
+
+```rust file=rust/tests/snippets/iteration.rs region=index
+```
+
+</Compare>
+
+In Go, `for x := range items` gives you the *index*. To get the value, write `for _, x := range items`.
+
+## Produce items one at a time
+
+<Compare>
+
+```python file=python/snippets/iteration.py region=lazy
+```
+
+```go file=go/snippets/iteration/iteration_test.go region=lazy
+```
+
+```rust file=rust/tests/snippets/iteration.rs region=lazy
+```
+
+</Compare>
+
+Rust has no stable `yield`, but you rarely need it: combine adapters, or build an iterator from a function that returns the next item.
+
+## Looking, changing or taking (Rust)
+
+```rust file=rust/tests/snippets/iteration.rs region=modes
+```
+
+## Pitfalls
+
+- **In Go, `for x := range items` for values.** With a slice of `int`, it compiles and quietly gives you indexes.
+- **In Go, relying on map order.** It's random on purpose. Sort the keys when order matters.
+- **In Rust, `for x in items` and then using `items` again.** The loop took it. Write `for x in &items`.
+- **In Python, reading a generator twice.** It's empty the second time. Rust iterators are used up too, but the compiler stops you.

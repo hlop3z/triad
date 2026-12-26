@@ -1,0 +1,76 @@
+---
+title: Values and memory
+description: References, copies, pointers and moves.
+---
+
+In Python, a variable is a name for an object, and assignment never copies. In Go and Rust, a variable *is* the value. That changes what `b = a` means.
+
+## What assignment does
+
+<Compare>
+
+```python file=python/snippets/memory.py region=assign
+```
+
+```go file=go/snippets/memory/memory_test.go region=assign
+```
+
+```rust file=rust/tests/snippets/memory.rs region=assign
+```
+
+</Compare>
+
+- **Python** shares.
+- **Go** copies. To share, take a pointer with `&`.
+- **Rust** moves. The value has a new owner, and the old name is finished. To copy, call `clone()`.
+
+Small Rust types such as integers and `bool` are `Copy`: assigning them copies, and the old name still works.
+
+## Copying a collection
+
+<Compare>
+
+```python file=python/snippets/memory.py region=copy
+```
+
+```go file=go/snippets/memory/memory_test.go region=copy
+```
+
+```rust file=rust/tests/snippets/memory.rs region=copy
+```
+
+</Compare>
+
+Go sits in between. A slice is a small header pointing at shared elements, so assigning it copies the header only. Maps and channels are shared too.
+
+## Letting a function change it
+
+<Compare>
+
+```python file=python/snippets/memory.py region=change
+```
+
+```go file=go/snippets/memory/memory_test.go region=change
+```
+
+```rust file=rust/tests/snippets/memory.rs region=change
+```
+
+</Compare>
+
+## Where values live
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| On the stack | nothing you control | what the compiler can prove is safe there | everything, by default |
+| On the heap | every object | the rest | what you put in `Box`, `Vec`, `String`, `Rc`… |
+| Freed by | reference counts, then the GC | the GC | the owner going out of scope |
+
+In Go you can return a pointer to a local variable. The compiler moves it to the heap for you. In Rust, that doesn't compile: return the value itself.
+
+## Pitfalls
+
+- **In Go, changing a copy.** In `for _, user := range users { user.Active = true }`, `user` is a copy, so nothing changes. Use `users[i].Active = true`.
+- **In Go, keeping an old slice after `append`.** It may or may not share memory with the new one. Always write `s = append(s, x)`, and use `slices.Clone` when two owners need their own.
+- **In Go, using pointers for speed.** Copying a small struct is cheap, and pointers give the GC more to do. Use one when you need to change or share the value.
+- **In Rust, calling `clone()` to silence the compiler.** Sometimes it's right. First check whether borrowing with `&` is enough. See [Ownership](/concepts/ownership).

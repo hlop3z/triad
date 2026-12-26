@@ -1,0 +1,57 @@
+---
+title: Cancellation
+description: Timeouts and stopping work that's no longer needed.
+---
+
+Stopping work because it took too long, the user left, or the program is closing. In all three languages it's cooperative: running code has to reach a point where it can stop.
+
+## Give up after a while
+
+<Compare>
+
+```python file=python/snippets/cancellation.py region=timeout
+```
+
+```go file=go/snippets/cancellation/cancellation_test.go region=timeout
+```
+
+```rust file=rust/tests/snippets/cancellation.rs region=timeout
+```
+
+</Compare>
+
+## Stop a worker and clean up
+
+<Compare>
+
+```python file=python/snippets/cancellation.py region=cooperate
+```
+
+```go file=go/snippets/cancellation/cancellation_test.go region=cooperate
+```
+
+```rust file=rust/tests/snippets/cancellation.rs region=cooperate
+```
+
+</Compare>
+
+## Key differences
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| How it arrives | `CancelledError` at an `await` | `ctx.Done()` closes | the future is dropped at an `.await` |
+| What you write | nothing, or `finally` | a `ctx` parameter, and checks | nothing, or `Drop` |
+| If you ignore it | the task stops anyway | the work carries on | the task stops anyway |
+| Can cleanup wait for something? | yes, in `finally` | yes | no, `drop` can't `.await` |
+
+**Go** makes you pass `ctx` through every function. It's tedious, but you can see exactly which calls can be stopped.
+
+**Rust** stops by simply never continuing. No code after that `.await` runs, so don't leave something half done across one.
+
+## Pitfalls
+
+- **In Python, swallowing `CancelledError`.** If you catch it to clean up, raise it again.
+- **In Go, forgetting `defer cancel()`.** The timer and its resources stay around until the deadline.
+- **In Go, storing `ctx` in a struct.** Pass it as the first argument, because it belongs to one call.
+- **In Go, using the request's `ctx` for work that should outlive the request.** It's cancelled when the response is sent. Use `context.WithoutCancel(ctx)`.
+- **In Rust, cancelling a half-finished read in `select!`.** Data already read is lost. Tokio's documentation says which methods are "cancel safe".
