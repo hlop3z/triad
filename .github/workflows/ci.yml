@@ -54,6 +54,22 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
 
+  bridge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/bridge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: rustup toolchain install 1.97 --profile minimal --component rustfmt,clippy && rustup default 1.97
+      - run: uv sync --locked --python 3.14
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: cargo fmt --check
+      - run: uv run cargo clippy --locked --all-targets -- -D warnings
+      - run: uv run python -m unittest
+
   site:
     runs-on: ubuntu-latest
     defaults:
@@ -81,7 +97,7 @@ jobs:
   # Publishes only when every example passes.
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [python, go, rust, site]
+    needs: [python, go, rust, bridge, site]
     runs-on: ubuntu-latest
     permissions:
       pages: write

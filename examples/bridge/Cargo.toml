@@ -1,0 +1,14 @@
+[package]
+name = "closest"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"] # a library that Python can load
+
+[dependencies]
+pyo3 = "0.30.1"
+
+# Not part of examples/rust, which doesn't need Python.
+[workspace]

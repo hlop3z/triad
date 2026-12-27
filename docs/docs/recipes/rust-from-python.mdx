@@ -1,0 +1,85 @@
+---
+title: Call Rust from Python
+description: Keep your Python program and rewrite only the slow function.
+---
+
+You don't have to leave Python to use Rust. Find the function that takes the most time, write that one in Rust, and import it as usual:
+
+```python file=bridge/test_closest.py region=use
+```
+
+This function finds the closest match for a misspelled word. Both versions give the same results:
+
+<Languages>
+
+```python file=bridge/slow.py region=python
+```
+
+```rust file=bridge/src/lib.rs region=rust
+```
+
+</Languages>
+
+Searching 50,000 words took **579 ms in Python and 12 ms in Rust**, on one Windows PC. Measure your own code before you expect the same.
+
+**Libraries:** PyO3 connects the two languages. Maturin builds the Rust code into a package Python can install.
+
+## Set it up
+
+```sh
+uvx maturin new --bindings pyo3 closest
+cd closest
+uv sync
+uv run python -c "import closest"
+```
+
+You need Rust installed to build it. Your users don't, if you publish built packages (wheels) for their systems.
+
+By default, `uv` doesn't notice changes in Rust files. Tell it which ones matter in `pyproject.toml`:
+
+```toml
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "src/**/*.rs" },
+]
+```
+
+Editors can't read types from the built module. Describe them in a `closest.pyi` file next to `pyproject.toml`:
+
+```python file=bridge/closest.pyi
+```
+
+## What crosses the border
+
+| Python | Rust | Cost |
+| --- | --- | --- |
+| `int`, `float`, `bool` | `i64`, `f64`, `bool` | tiny |
+| `str` | `&str` | usually no copy |
+| `str` | `String` | copied |
+| `list[str]` | `Vec<String>` | every item is copied |
+| `dict[str, int]` | `HashMap<String, i64>` | every item is copied |
+| `None` | `Option<T>` | tiny |
+| an exception | `Err(PyErr)` | raised in Python |
+
+A wrong type raises `TypeError` before your Rust code runs. An integer that doesn't fit raises `OverflowError`.
+
+## When it helps
+
+- **Good fit:** long loops over numbers or text, parsers, and anything that does a lot of work per call.
+- **Poor fit:** waiting for a network or a database. Rust waits just as long.
+- **Try first:** a better algorithm, or a library that is already fast, such as NumPy or Polars.
+
+## Notes
+
+- **Cross the border rarely.** Pass the whole list once instead of calling Rust for each item.
+- **Keep the logic in plain Rust.** `distance` doesn't mention Python, so you can test it and reuse it.
+- **Release Python while you work.** `py.detach` lets other Python threads run. You can't touch Python objects inside it.
+- **Test against the old version.** Keep the Python function, and check that both give the same answers for random input.
+- **A Rust panic becomes a Python `PanicException`.** `except Exception` doesn't catch it. Return `PyResult` for problems you expect.
+
+## What about Go?
+
+Go can build a C library that Python loads, but it brings its own runtime and garbage collector into your process. It's usually simpler to run the Go program separately, and talk to it over HTTP or through its output.

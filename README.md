@@ -40,4 +40,5 @@ Wrap short snippets in `<Compare>` to show them all at once, and long programs i
 cd examples/python && uv run python -m unittest
 cd examples/go && go test ./...
 cd examples/rust && cargo test --workspace
+cd examples/bridge && uv run python -m unittest  # needs Rust
 ```

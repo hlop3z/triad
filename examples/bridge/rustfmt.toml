@@ -1,0 +1,2 @@
+max_width = 88 # fits the code column on the site
+use_small_heuristics = "Max"

@@ -52,6 +52,7 @@ const sidebars: SidebarsConfig = {
         "recipes/cleanup",
         "recipes/testing",
         "recipes/small-app",
+        "recipes/rust-from-python",
       ],
     },
   ],
