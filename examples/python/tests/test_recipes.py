@@ -9,7 +9,7 @@ import httpx
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from recipes import cleanup, files, http_client, json_api, json_config, limit
+from recipes import cleanup, database, files, http_client, json_api, json_config, limit
 from tally.__main__ import main as tally
 
 
@@ -88,6 +88,27 @@ class RecipesTest(unittest.TestCase):
             _ = 1 / 0
         self.assertEqual(path.read_text(encoding="utf-8"), "new")
         self.assertEqual(list(self.folder.iterdir()), [path])
+
+    def test_database(self):
+        account = database.Account
+        with contextlib.closing(database.open_db(":memory:")) as db:
+            database.add(db, account("Ada", 1000))
+            database.add(db, account("Lin", 0))
+            database.transfer(db, "Ada", "Lin", 250)
+            self.assertEqual(database.find(db, "Lin"), account("Lin", 250))
+            self.assertIsNone(database.find(db, "x' OR '1'='1"))
+            for bad in (
+                ("Ada", "Lin", 9999),
+                ("Ada", "Bob", 1),
+                ("Bob", "Ada", 1),
+                ("Ada", "Lin", -1),
+            ):
+                with self.assertRaises(database.TransferError):
+                    database.transfer(db, *bad)
+            # Failed transfers changed nothing.
+            self.assertEqual(
+                database.list_all(db), [account("Ada", 750), account("Lin", 250)]
+            )
 
     def test_tally(self):
         path = self.folder / "text"

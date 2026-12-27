@@ -1,0 +1,127 @@
+---
+title: Work with dates and times
+description: Current time, parsing, time zones and durations.
+---
+
+Keep times in UTC, and convert to a local zone only to show them.
+
+**Libraries:** Python and Go include everything here. Rust's standard library only has clocks and durations, so this page uses `jiff`. You'll also meet `chrono`, the older choice.
+
+## The current time, and how long something took
+
+<Compare>
+
+```python file=python/snippets/dates.py region=now
+```
+
+```go file=go/snippets/dates/dates_test.go region=now
+```
+
+```rust file=rust/tests/snippets/dates.rs region=now
+```
+
+</Compare>
+
+The system clock can jump when it's corrected, so don't measure with it. Go's `time.Now()` carries both clocks, and `time.Since` uses the right one.
+
+## Parse
+
+<Compare>
+
+```python file=python/snippets/dates.py region=parse
+```
+
+```go file=go/snippets/dates/dates_test.go region=parse
+```
+
+```rust file=rust/tests/snippets/dates.rs region=parse
+```
+
+</Compare>
+
+Go describes a format by writing one fixed date in it: `Mon Jan 2 15:04:05 2006`. So `02/01/2006` means day, month, year.
+
+Go has no type for a date alone. You get midnight in UTC.
+
+## Format
+
+<Compare>
+
+```python file=python/snippets/dates.py region=format
+```
+
+```go file=go/snippets/dates/dates_test.go region=format
+```
+
+```rust file=rust/tests/snippets/dates.rs region=format
+```
+
+</Compare>
+
+Send times to other programs in the first form. It's called RFC 3339, and sorts correctly as text when every value is in UTC with the same precision.
+
+## Show it in another time zone
+
+<Compare>
+
+```python file=python/snippets/dates.py region=zone
+```
+
+```go file=go/snippets/dates/dates_test.go region=zone
+```
+
+```rust file=rust/tests/snippets/dates.rs region=zone
+```
+
+</Compare>
+
+## Add and compare
+
+<Compare>
+
+```python file=python/snippets/dates.py region=math
+```
+
+```go file=go/snippets/dates/dates_test.go region=math
+```
+
+```rust file=rust/tests/snippets/dates.rs region=math
+```
+
+</Compare>
+
+## Tomorrow isn't always 24 hours away
+
+<Compare>
+
+```python file=python/snippets/dates.py region=tomorrow
+```
+
+```go file=go/snippets/dates/dates_test.go region=tomorrow
+```
+
+```rust file=rust/tests/snippets/dates.rs region=tomorrow
+```
+
+</Compare>
+
+Decide which one you mean. A daily reminder wants the same time tomorrow. A session that expires wants 24 hours.
+
+## Key differences
+
+| | Python | Go | Rust (jiff) |
+| --- | --- | --- | --- |
+| A moment | `datetime` with a zone | `time.Time` | `Timestamp` |
+| A moment in a zone | `datetime` with a zone | `time.Time` | `Zoned` |
+| Date and time, no zone | `datetime` without one | none | `civil::DateTime` |
+| Date alone | `date` | none | `civil::Date` |
+| Length of time | `timedelta` | `time.Duration` | `SignedDuration`, `Span` |
+| 31 January + 1 month | not included | 3 March | 28 February |
+
+## Pitfalls
+
+- **`datetime.now()` without a zone in Python.** Using `<` with one that has a zone raises `TypeError`. Always pass `UTC`.
+- **`==` on times in Go.** It also compares the zone, so the same moment can be unequal. Use `a.Equal(b)`.
+- **`time.Sleep(5)` in Go** waits 5 nanoseconds. Write `5 * time.Second`.
+- **Missing time zones.** Windows and small containers may not have the data. Add the `tzdata` package in Python, or import `_ "time/tzdata"` in Go. On Windows, `jiff` includes it for you.
+- **Saving only UTC for future local events.** Zone rules change. For a meeting at 09:00 in New York, save the local time and the zone name.

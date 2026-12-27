@@ -1,0 +1,47 @@
+---
+title: Use a database
+description: Query, handle a missing row, and change two rows together.
+---
+
+Move money between two accounts. Either both change or neither does. Amounts are in whole cents, so nothing is lost to rounding.
+
+<Languages>
+
+```python file=python/recipes/database.py
+```
+
+```go file=go/recipes/database/main.go
+```
+
+```rust file=rust/src/bin/database.rs region=program
+```
+
+</Languages>
+
+**Libraries:** Python includes `sqlite3`. Go includes `database/sql`, but you add a driver for your database, here `modernc.org/sqlite`. Rust has no database support built in, so this uses `rusqlite` with its `bundled` feature, which builds SQLite for you and needs a C compiler.
+
+## How the pieces match
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| You hold | one connection | a pool of connections | one connection |
+| No row | `None` | `sql.ErrNoRows` | `None`, with `.optional()` |
+| Save the changes | the `with db` block ends | `tx.Commit()` | `tx.commit()` |
+| Undo them | an exception leaves the block | `tx.Rollback()` | `tx` is dropped |
+| `NULL` | `None` | `sql.Null[T]` or a pointer | `Option<T>` |
+
+## Notes
+
+- **Never format values into a query.** Pass them separately, with `?`. That's what stops SQL injection.
+- **Check and change in one statement.** `WHERE cents >= ?` leaves no gap between reading the balance and taking the money.
+- **In Python, `with db` doesn't close the connection.** It only commits or rolls back. That's why `main` uses `closing`.
+- **In Go, use `tx` inside a transaction, not `db`.** A call on `db` may use another connection, outside the transaction.
+- **In Go, close the rows and check `rows.Err()`.** Unclosed rows keep their connection busy.
+- **In Go, `:memory:` gives each connection its own empty database.** Use a temporary file in tests.
+- **`rusqlite` blocks.** In async code, call it inside `spawn_blocking`.
+
+## For a server
+
+For PostgreSQL, the usual choices are `psycopg` in Python, `pgx` in Go and `sqlx` in Rust. PostgreSQL itself writes parameters as `$1` and `$2`, and `psycopg` uses `%s`.
+
+Start with plain SQL. If you want more help later, SQLAlchemy is the usual choice in Python. `sqlc` turns your queries into typed Go functions, and `sqlx` can check them against your database when you compile.

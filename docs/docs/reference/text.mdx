@@ -1,0 +1,106 @@
+---
+title: Text and formatting
+description: Search, split, format, print for debugging, and use regular expressions.
+---
+
+For how each language stores text, see [Strings](/reference/basics#strings).
+
+## Search and change
+
+<Compare>
+
+```python file=python/snippets/text.py region=search
+```
+
+```go file=go/snippets/text/text_test.go region=search
+```
+
+```rust file=rust/tests/snippets/text.rs region=search
+```
+
+</Compare>
+
+Python's `find` counts characters. Go and Rust count bytes, so the results differ once the text isn't plain ASCII.
+
+Rust's `strip_prefix` gives you `None` when the prefix isn't there. Python and Go return the text unchanged.
+
+## Split and join
+
+<Compare>
+
+```python file=python/snippets/text.py region=split
+```
+
+```go file=go/snippets/text/text_test.go region=split
+```
+
+```rust file=rust/tests/snippets/text.rs region=split
+```
+
+</Compare>
+
+## Format numbers and columns
+
+<Compare>
+
+```python file=python/snippets/text.py region=format
+```
+
+```go file=go/snippets/text/text_test.go region=format
+```
+
+```rust file=rust/tests/snippets/text.rs region=format
+```
+
+</Compare>
+
+`fmt.Printf` prints directly and doesn't add a new line. `fmt.Sprintf` gives you the text.
+
+## Print for debugging
+
+<Compare>
+
+```python file=python/snippets/text.py region=debug
+```
+
+```go file=go/snippets/text/text_test.go region=debug
+```
+
+```rust file=rust/tests/snippets/text.rs region=debug
+```
+
+</Compare>
+
+| To show | Python | Go | Rust |
+| --- | --- | --- | --- |
+| For people | `{x}` | `%v`, `%s` | `{x}` |
+| For debugging | `{x!r}` | `%+v`, `%#v` | `{x:?}`, `{x:#?}` |
+| Name and value | `{x=}` | none | `dbg!(x)` |
+| Type | `type(x)` | `%T` | `std::any::type_name_of_val(&x)` |
+| Set the text yourself | `__str__`, `__repr__` | `String()`, `GoString()` | `Display`, `Debug` |
+
+## Regular expressions
+
+<Compare>
+
+```python file=python/snippets/text.py region=regex
+```
+
+```go file=go/snippets/text/text_test.go region=regex
+```
+
+```rust file=rust/tests/snippets/text.rs region=regex
+```
+
+</Compare>
+
+Go includes `regexp`. Rust needs the `regex` crate. Both always finish in time proportional to the text, so a bad pattern can't hang your program. In exchange, they don't support lookahead or backreferences.
+
+Go also accepts named groups, but you read them by position, or look the position up with `entry.SubexpIndex("level")`.
+
+## Pitfalls
+
+- **Wrong `%` letter in Go.** `Sprintf("%d", "a")` compiles and prints `%!d(string=a)`. `go vet` catches it.
+- **`strings.TrimLeft` isn't `TrimPrefix` in Go.** It removes any of the characters you list, like Python's `lstrip`.
+- **Compiling a pattern inside a loop** is slow in Go and Rust. Do it once, as above. Python keeps recent patterns for you.
+- **Building SQL, HTML or shell commands by formatting.** Use [query parameters](/recipes/database) or a template library.

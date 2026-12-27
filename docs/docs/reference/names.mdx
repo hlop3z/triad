@@ -1,0 +1,71 @@
+---
+title: Names and comments
+description: Naming rules, visibility and documentation comments.
+---
+
+## Names
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Variable | `max_users` | `maxUsers` | `max_users` |
+| Function | `load_user` | `LoadUser`, `loadUser` | `load_user` |
+| Type | `UserStore` | `UserStore`, `userStore` | `UserStore` |
+| Constant | `MAX_USERS` | `MaxUsers`, `maxUsers` | `MAX_USERS` |
+| Behavior | `Readable` | `Reader` (often ends in `-er`) | `Read` |
+| File | `user_store.py` | `user_store.go` | `user_store.rs` |
+| Package | `userstore` | `userstore` | `user-store`, used as `user_store` |
+| Acronym | `HTTPClient` | `HTTPClient`, `userID` | `HttpClient` |
+| Private | `_name` | `name` | `name`, the default |
+| Public | `name` | `Name` | `pub fn name` |
+| Unused on purpose | `_` | `_` | `_`, `_name` |
+
+**In Go, the first letter is not a style choice.** A capital makes the name visible to other packages.
+
+**Rust warns you** when a name breaks these rules. In Python, ask Ruff to check with its `N` rules.
+
+## Habits worth changing
+
+- **Don't repeat the package in Go.** Callers write `user.Store`, so `user.UserStore` says it twice.
+- **Keep Go names short when they live briefly.** `i`, `r` and `ctx` are normal in a small function. Use longer names the further they travel.
+- **Skip `get_`.** Go and Rust both call it `user.Name()` or `user.name()`.
+- **Rust names say what a conversion costs:** `as_str` is free, `to_string` makes a copy, and `into_bytes` uses up the original.
+- **`new` is a habit, not a keyword.** Write `NewStore()` in Go and `Store::new()` in Rust.
+
+Some file names mean something in Go: `_test.go` holds tests, and an ending such as `_linux.go` builds only on that system.
+
+## Documentation comments
+
+<Compare>
+
+```python file=python/snippets/slug.py region=doc
+```
+
+```go file=go/snippets/slug/slug.go region=doc
+```
+
+```rust file=rust/src/slug.rs region=doc
+```
+
+</Compare>
+
+Python puts the text inside the function. Go and Rust put it above. Go uses a normal `//` comment that starts with the name, with no blank line before the function. Rust uses `///`, and `//!` at the top of a file to describe the whole module.
+
+In all three, make the first sentence work alone. Lists show only that part.
+
+## Examples that are tested
+
+The Python and Rust comments above contain an example that can run as a test. In Go, it goes in the test file:
+
+```go file=go/snippets/slug/slug_test.go region=example
+```
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Run the examples | `python -m doctest slug.py` | `go test` | `cargo test` |
+| Read the docs | `python -m pydoc slug` | `go doc ./slug` | `cargo doc --open` |
+
+## Pitfalls
+
+- **Go only runs an example with an `// Output:` comment.** Without one, it's compiled but not run.
+- **Rust runs doc examples only for libraries,** not for a program with just a `main.rs`.
+- **Don't describe types in the text.** The signature already does.
