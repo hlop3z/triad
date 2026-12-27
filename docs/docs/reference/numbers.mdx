@@ -1,0 +1,148 @@
+---
+title: Numbers and money
+description: Limits, overflow, rounding, exact decimals and large IDs in JSON.
+---
+
+Number mistakes rarely crash. They give a wrong answer and carry on.
+
+## How big can it get?
+
+| Type | Go | Rust | Largest value |
+| --- | --- | --- | --- |
+| 8-bit, no negatives | `uint8`, `byte` | `u8` | 255 |
+| 32-bit | `int32` | `i32` | 2,147,483,647 (about 2 billion) |
+| 64-bit | `int64` | `i64` | 9,223,372,036,854,775,807 (about 9 quintillion) |
+| 64-bit, no negatives | `uint64` | `u64` | about 18 quintillion |
+| 128-bit | none | `i128`, `u128` | about 39 digits |
+| Any size | `big.Int` | a crate, such as `num-bigint` | your memory |
+| Decimal point | `float64` | `f64` | about 15 exact digits |
+
+A Python `int` has no limit, and a Python `float` is the same as `float64` and `f64`.
+
+**What to pick:** `int` in Go, and `i32` or `i64` in Rust. Use `i64` for money, IDs and timestamps. Rust uses `usize` for positions and lengths.
+
+## Going past the limit
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=overflow
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=overflow
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=overflow
+```
+
+</Compare>
+
+Plain `+` in Rust panics in a debug build and wraps in a release build. If you'd rather always panic, set `overflow-checks = true` under `[profile.release]`.
+
+## Converting to a smaller type
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=narrow
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=narrow
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=narrow
+```
+
+</Compare>
+
+In Rust, use `as` only when losing data is fine. Use `try_from` when it might not fit, and `from` when it always does.
+
+## Floats aren't exact
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=floats
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=floats
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=floats
+```
+
+</Compare>
+
+This is the same in every language. Floats suit measurements, not money.
+
+The right margin depends on how big your numbers are. `1e-9` works around 1. `math.isclose` adjusts for you.
+
+## Money: count whole cents
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=cents
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=cents
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=cents
+```
+
+</Compare>
+
+10.00 split three ways is 3.34, 3.33 and 3.33, so the parts still add up. This works for amounts of zero or more.
+
+Store the currency too. Some don't have cents: yen has no smaller unit, and the Kuwaiti dinar has three decimals.
+
+## Money: exact decimals
+
+When you need rates or fractions of a cent, use a decimal type:
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=decimal
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=decimal
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=decimal
+```
+
+</Compare>
+
+**Libraries:** Python includes `decimal`. Go uses `github.com/shopspring/decimal`, and Rust uses `rust_decimal`.
+
+## Rounding a half
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Round `2.5` | `round(2.5)` is `2` | `math.Round(2.5)` is `3` | `2.5_f64.round()` is `3.0` |
+| The other way | `Decimal` with `ROUND_HALF_UP` | `math.RoundToEven` | `round_ties_even` |
+| Drop the decimals of `-2.9` | `int(x)` is `-2` | `int(x)` is `-2` | `x as i32` is `-2` |
+
+Python rounds a half to the nearest even number. So does `rust_decimal` with `round()`, but not `f64`. Ask which rule your accounting needs, and name it in the code.
+
+## Large IDs in JSON
+
+JavaScript stores every number as a float. Above 9,007,199,254,740,991 it starts to change digits: 9007199254740993 becomes 9007199254740992. If a browser reads your IDs, send them as text:
+
+<Compare>
+
+```python file=python/snippets/numbers.py region=ids
+```
+
+```go file=go/snippets/numbers/numbers_test.go region=ids
+```
+
+```rust file=rust/tests/snippets/numbers.rs region=ids
+```
+
+</Compare>
+
+## Pitfalls
+
+- **Go can change large IDs too.** Reading JSON into `any` or `map[string]any` turns numbers into `float64`. Use a struct with an `int64` field, or call `UseNumber()` on the decoder.
+- **`Decimal(0.1)` in Python** copies the float's error. Write `Decimal("0.1")`.
+- **`0.1 + 0.2 == 0.3` is true in Go** when you write the numbers directly, because Go works out constants exactly. With variables, it's false.
+- **Lengths can't be negative in Rust.** `items.len() - 1` panics or wraps on an empty list. Use `checked_sub` or `items.last()`.
+- **Dividing whole numbers drops the rest** in Go and Rust. Multiply first, then divide: `cents * 15 / 100`.

@@ -9,6 +9,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         "reference/basics",
+        "reference/numbers",
         "reference/text",
         "reference/collections",
         "reference/functions",

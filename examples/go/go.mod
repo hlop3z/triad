@@ -3,6 +3,7 @@ module github.com/hlop3z/triad/examples/go
 go 1.26.3
 
 require (
+	github.com/shopspring/decimal v1.6.0
 	golang.org/x/sync v0.25.0
 	modernc.org/sqlite v1.64.0
 )
