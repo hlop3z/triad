@@ -1,0 +1,47 @@
+---
+title: Render HTML templates
+description: Loops, conditions and safe escaping.
+---
+
+Show a page of comments. One of them contains a script, which must appear as text and never run.
+
+<Languages>
+
+```python file=python/recipes/templates.py
+```
+
+```go file=go/recipes/templates/main.go
+```
+
+```rust file=rust/src/bin/templates.rs region=program
+```
+
+</Languages>
+
+The comment comes out as `&lt;script&gt;alert(1)&lt;/script&gt;`, which a browser shows as plain text. MiniJinja also turns the `/` into `&#x2f;`, which looks the same on the page.
+
+**Libraries:** Go includes `html/template`. Python uses Jinja. The Rust version uses MiniJinja, which reads Jinja templates, so you can often keep your files. Look at Askama if you want mistakes in a template to stop the build.
+
+## The same thing in each
+
+| | Jinja and MiniJinja | Go |
+| --- | --- | --- |
+| Print a value | `{{ title }}` | `{{ .Title }}` |
+| Loop | `{% for c in comments %}` | `{{ range .Comments }}` |
+| Condition | `{% if a == b %}` | `{{ if eq .A .B }}` |
+| End a block | `{% endfor %}`, `{% endif %}` | `{{ end }}` |
+| Change a value | `{{ name \| upper }}` | a function you add with `Funcs` |
+| Share a layout | `{% extends "base.html" %}` | `{{ block "main" . }}` and `{{ define "main" }}` |
+| Remove space around it | `{%-` and `-%}` | `{{-` and `-}}` |
+| Skip escaping | `{{ text \| safe }}` | the `template.HTML` type |
+
+## Notes
+
+- **Jinja doesn't escape unless you ask.** Set `autoescape=True`. FastAPI's and Flask's helpers do it for `.html` files.
+- **MiniJinja decides from the file name.** `page.html` is escaped and `page.txt` isn't.
+- **In Go, import `html/template`.** `text/template` has the same functions and no protection.
+- **Go also checks where a value goes.** A `javascript:` link becomes `#ZgotmplZ`. Jinja only escapes characters, so check links yourself.
+- **Always put quotes around attributes:** `<a title="{{ title }}">`. Escaping doesn't protect one without quotes in Jinja.
+- **Inside a loop in Go, `.` is the current item.** Use `$` to reach the page, as in `{{ $.Title }}`.
+- **A missing name is blank by default** in Jinja and MiniJinja. The strict setting above makes it an error. In Go, a missing struct field is always an error.
+- **In Go, write to a buffer first.** `Execute` sends output as it goes, so an error halfway leaves half a page.

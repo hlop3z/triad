@@ -1,15 +1,27 @@
 import asyncio
 import contextlib
 import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import httpx
 from fastapi.testclient import TestClient
+from jinja2 import UndefinedError
 from pydantic import ValidationError
 
-from recipes import cleanup, database, files, http_client, json_api, json_config, limit
+from recipes import (
+    cleanup,
+    command,
+    database,
+    files,
+    http_client,
+    json_api,
+    json_config,
+    limit,
+    templates,
+)
 from tally.__main__ import main as tally
 
 
@@ -109,6 +121,29 @@ class RecipesTest(unittest.TestCase):
             self.assertEqual(
                 database.list_all(db), [account("Ada", 750), account("Lin", 250)]
             )
+
+    def test_command(self):
+        self.assertTrue(command.run("git", "--version").startswith("git version"))
+        sleep = "import time; time.sleep(60)"
+        for args, message in (
+            (("git", "nope"), "not a git command"),
+            (("no-such-program",), "can't start"),
+            ((sys.executable, "-c", sleep), "took over"),
+        ):
+            with self.assertRaisesRegex(command.CommandError, message):
+                command.run(*args, timeout=1 if "-c" in args else 10)
+
+    def test_templates(self):
+        self.assertEqual(
+            templates.render("A & B", []),
+            "<h1>A &amp; B</h1>\n<p>No comments yet.</p>\n",
+        )
+        self.assertEqual(
+            templates.render("Hi", [templates.Comment("Ada", "<b>")]),
+            "<h1>Hi</h1>\n<ul>\n  <li>Ada: &lt;b&gt;</li>\n</ul>\n",
+        )
+        with self.assertRaises(UndefinedError):
+            templates.env.from_string("{{ nope }}").render()
 
     def test_tally(self):
         path = self.folder / "text"

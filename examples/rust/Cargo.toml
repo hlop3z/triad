@@ -10,6 +10,7 @@ axum = "0.8.9"
 fastrand = "2.5.0"
 futures = "0.3.34"
 jiff = "1.1.1"
+minijinja = { version = "3.1.0", features = ["serde"] }
 regex = "1.13.2"
 reqwest = { version = "0.13.5", features = ["json"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
@@ -18,11 +19,16 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tempfile = "3.27.0"
 thiserror = "2.0.24"
-tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.55.0", features = ["macros", "net", "process", "rt-multi-thread", "sync", "time"] }
 
 [dev-dependencies]
+criterion = "0.8.2"
 tempfile = "3.27.0"
 tokio = { version = "1.55.0", features = ["macros", "rt", "sync", "test-util"] }
+
+[[bench]]
+name = "slug"
+harness = false # criterion brings its own `main`
 
 [workspace]
 members = ["tally"]

@@ -103,4 +103,4 @@ Go also accepts named groups, but you read them by position, or look the positio
 - **Wrong `%` letter in Go.** `Sprintf("%d", "a")` compiles and prints `%!d(string=a)`. `go vet` catches it.
 - **`strings.TrimLeft` isn't `TrimPrefix` in Go.** It removes any of the characters you list, like Python's `lstrip`.
 - **Compiling a pattern inside a loop** is slow in Go and Rust. Do it once, as above. Python keeps recent patterns for you.
-- **Building SQL, HTML or shell commands by formatting.** Use [query parameters](/recipes/database) or a template library.
+- **Building SQL, HTML or shell commands by formatting.** Use [query parameters](/recipes/database), [templates](/recipes/templates) or [a list of arguments](/recipes/run-commands).

@@ -5,6 +5,7 @@ mod behavior;
 mod branching;
 mod cancellation;
 mod collections;
+mod command;
 mod concurrency;
 mod dates;
 mod decorators;

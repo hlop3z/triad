@@ -1,0 +1,124 @@
+---
+title: Publish a library
+description: Package it, choose a version, measure it and release it.
+---
+
+## Describe it
+
+<Compare>
+
+```toml title="pyproject.toml"
+[build-system]
+requires = ["uv_build>=0.9"]
+build-backend = "uv_build"
+
+[project]
+name = "slugs"
+version = "0.1.0"
+description = "Make URL parts from titles"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+```
+
+```text title="go.mod"
+module github.com/you/slugs
+
+go 1.26
+```
+
+```toml title="Cargo.toml"
+[package]
+name = "slugs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Make URL parts from titles"
+license = "MIT"
+repository = "https://github.com/you/slugs"
+```
+
+</Compare>
+
+Go has no version in the file. The version is a git tag, and the name is the address of the repository.
+
+Add a `README.md` and a `LICENSE` file in all three. crates.io refuses a package without a description and a license. For Go, pkg.go.dev shows your docs only when it recognizes the license.
+
+## Release it
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Look inside first | `uv build`, then open `dist/` | `git ls-files` | `cargo package --list` |
+| Practice | publish to TestPyPI | none | `cargo publish --dry-run` |
+| Publish | `uv publish` | `git tag v0.1.0`, then `git push origin v0.1.0` | `cargo publish` |
+| It lands on | PyPI | the Go module proxy | crates.io |
+| Docs | you host them | pkg.go.dev, automatic | docs.rs, automatic |
+| Withdraw a version | yank it on PyPI | `retract` in `go.mod`, in a newer version | `cargo yank` |
+
+**You can't replace a published version.** If something is wrong, publish a new one. Check for secrets before you publish: withdrawing a version doesn't erase it.
+
+Publish from CI when you can. PyPI and crates.io can both trust your GitHub workflow directly, so you don't store a password.
+
+## Choose a version
+
+All three expect `MAJOR.MINOR.PATCH`:
+
+- **Patch:** a fix. Nobody has to change anything.
+- **Minor:** something new. Existing code still works.
+- **Major:** existing code may break.
+
+Below 1.0, Cargo treats a new minor version as breaking: `0.2` to `0.3`.
+
+**In Go, version 2 is a new import path.** The module becomes `github.com/you/slugs/v2`, and so does every import of it. Many Go projects stay on v1 for this reason.
+
+## Changes that break people
+
+| Change | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Rename or remove something public | breaks | breaks | breaks |
+| Add a parameter | fine, if it has a default | breaks | breaks |
+| Add a field to a public struct | fine, if it has a default | fine, if callers name the fields | breaks, unless it's `#[non_exhaustive]` |
+| Add a method to an interface or trait | breaks those who implement it | breaks those who implement it | fine, if it has a default body |
+| Add a case to an enum | may surprise a `match` | no enums | breaks, unless it's `#[non_exhaustive]` |
+
+So keep your public part small. Use a leading `_` in Python, an `internal/` folder in Go, and leave out `pub` in Rust.
+
+For Rust, `cargo semver-checks` finds many of these before you publish. For Go, `gorelease` does.
+
+## Measure it
+
+Benchmark before you claim that something is fast, and again after you change it.
+
+<Compare>
+
+```python file=python/bench_slug.py region=bench
+```
+
+```go file=go/snippets/slug/slug_test.go region=bench
+```
+
+```rust file=rust/benches/slug.rs region=bench
+```
+
+</Compare>
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Run it | `python bench_slug.py` | `go test -bench . -benchmem` | `cargo bench` |
+| Compare two versions | by hand, or `pytest-benchmark` | `benchstat` | Criterion compares with your last run |
+
+Go includes benchmarks. The Rust one uses the Criterion library, which needs this in `Cargo.toml`:
+
+```toml
+[[bench]]
+name = "slug" # benches/slug.rs
+harness = false
+```
+
+## Notes
+
+- **Python: add an empty `py.typed` file** to your package. Without it, type checkers ignore your type hints.
+- **Python: don't set upper limits** on dependencies without a known problem. They make your library hard to install next to others.
+- **Rust: don't put `anyhow` in a library's public functions.** Give callers [error types they can check](/concepts/errors).
+- **Test the examples in your docs.** [Names and comments](/reference/names#examples-that-are-tested) shows how.

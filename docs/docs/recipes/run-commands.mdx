@@ -1,0 +1,68 @@
+---
+title: Run other programs
+description: Start a command, read its output, stop it when it hangs and report failures.
+---
+
+Ask `git` for the current commit. If it fails, say why. If it hangs, stop it.
+
+<Languages>
+
+```python file=python/recipes/command.py
+```
+
+```go file=go/recipes/command/main.go
+```
+
+```rust file=rust/src/bin/command.rs region=program
+```
+
+</Languages>
+
+**Libraries:** Rust's standard `std::process` has no timeout, so this uses Tokio's version. Python and Go include everything here.
+
+## Send it input
+
+<Compare>
+
+```python file=python/snippets/command.py region=input
+```
+
+```go file=go/snippets/command/command_test.go region=input
+```
+
+```rust file=rust/tests/snippets/command.rs region=input
+```
+
+</Compare>
+
+## Show its output live
+
+<Compare>
+
+```python file=python/snippets/command.py region=live
+```
+
+```go file=go/snippets/command/command_test.go region=live
+```
+
+```rust file=rust/tests/snippets/command.rs region=live
+```
+
+</Compare>
+
+## What counts as a failure
+
+| | Python | Go | Rust |
+| --- | --- | --- | --- |
+| It can't start | `FileNotFoundError` and other `OSError`s | an error | `Err` |
+| Exit code isn't 0 | nothing, unless `check=True` | `*exec.ExitError` | `Ok`; check `status.success()` |
+| It takes too long | `TimeoutExpired`, with `timeout=` | set a deadline on the context | wrap it in `timeout` |
+
+## Notes
+
+- **Pass a list of arguments, not one string.** No shell runs, so spaces and quotes in a file name are safe. It also means `*`, `|` and `$HOME` do nothing special.
+- **Never build a shell command from user input.** With `shell=True` or `sh -c`, a name like `a; rm -rf .` becomes a command.
+- **A value that starts with `-` can still be read as an option.** Many programs accept `--` before file names to prevent that.
+- **Include what the program wrote to stderr** in your error. "Exit code 128" alone helps nobody.
+- **Stopping a program may not stop the ones it started.** Test this if you run scripts.
+- **Look for a library first.** Reading a folder or a JSON file is quicker and safer in your own language than through `ls` or `jq`.
